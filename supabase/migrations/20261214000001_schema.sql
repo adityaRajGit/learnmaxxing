@@ -2,8 +2,8 @@
 
 create function public.question_options_valid(opts text[]) returns boolean
 language sql immutable as $$
-  select cardinality(opts) = 4
-    and not exists (select 1 from unnest(opts) o where char_length(btrim(o)) not between 1 and 200)
+  select array_ndims(opts) = 1 and array_lower(opts, 1) = 1 and cardinality(opts) = 4
+    and not exists (select 1 from unnest(opts) o where char_length(o) > 200 or char_length(btrim(o)) < 1)
     and (select count(distinct lower(btrim(o))) from unnest(opts) o) = 4
 $$;
 
@@ -42,7 +42,7 @@ create table public.question_sets (
   created_at timestamptz not null default now(),
   topic_id uuid not null references public.topics (id) on delete cascade,
   owner_id uuid references auth.users (id) on delete set null,
-  name text not null check (char_length(btrim(name)) between 1 and 100),
+  name text not null check (char_length(name) <= 100 and char_length(btrim(name)) >= 1),
   is_general boolean not null default false,
   origin text not null check (origin in ('manual', 'csv', 'ai')),
   updated_at timestamptz not null default now()
@@ -78,7 +78,7 @@ create table public.questions (
   created_at timestamptz not null default now(),
   set_id uuid not null references public.question_sets (id) on delete cascade,
   position int not null,
-  text text not null check (char_length(btrim(text)) between 1 and 500),
+  text text not null check (char_length(text) <= 500 and char_length(btrim(text)) >= 1),
   options text[] not null check (public.question_options_valid(options)),
   correct_index smallint not null check (correct_index between 0 and 3),
   explanation text check (char_length(explanation) <= 1000),
@@ -130,7 +130,7 @@ create table public.game_questions (
   created_at timestamptz not null default now(),
   game_id uuid not null references public.games (id) on delete cascade,
   index int not null,
-  text text not null,
+  text text not null check (char_length(text) <= 500 and char_length(btrim(text)) >= 1),
   options text[] not null check (public.question_options_valid(options)),
   correct_index smallint not null check (correct_index between 0 and 3),
   explanation text,
