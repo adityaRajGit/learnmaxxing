@@ -1,4 +1,4 @@
--- Schema per docs/specs/01-data-model-and-security.md (tables only; RLS comes later).
+-- Schema per docs/specs/01-data-model-and-security.md (tables only; policies are in the next migration, RLS is enabled at the end).
 
 create function public.question_options_valid(opts text[]) returns boolean
 language sql immutable as $$
@@ -167,3 +167,12 @@ create table public.answers (
   answered_at timestamptz not null default now(),
   unique (player_id, question_index)
 );
+
+alter table public.topics enable row level security;
+alter table public.question_sets enable row level security;
+alter table public.questions enable row level security;
+alter table public.documents enable row level security;
+alter table public.games enable row level security;
+alter table public.game_questions enable row level security;
+alter table public.game_players enable row level security;
+alter table public.answers enable row level security;
