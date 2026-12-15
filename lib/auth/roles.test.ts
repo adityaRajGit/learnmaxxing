@@ -2,7 +2,7 @@ import { vi } from "vitest";
 vi.mock("next/navigation", () => ({ redirect: (p: string) => { throw new Error(`REDIRECT:${p}`); }, notFound: () => { throw new Error("NOT_FOUND"); } }));
 const getUser = vi.fn();
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth: { getUser } }) }));
-import { parseAdminEmails, isAdminEmail, isHostUser, requireHost } from "./roles";
+import { parseAdminEmails, isAdminEmail, isHostUser, requireHost, requireAdmin } from "./roles";
 
 test("parseAdminEmails trims, lowercases, drops empties", () => {
   expect(parseAdminEmails(" A@x.com , b@Y.com,,")).toEqual(new Set(["a@x.com", "b@y.com"]));
@@ -25,4 +25,25 @@ test("requireHost redirects anonymous users to /login", async () => {
 test("requireHost returns a signed-in host", async () => {
   getUser.mockResolvedValueOnce({ data: { user: { id: "h", is_anonymous: false, email: "h@x.com" } } });
   await expect(requireHost()).resolves.toMatchObject({ id: "h" });
+});
+test("requireHost redirects when there is no user", async () => {
+  getUser.mockResolvedValueOnce({ data: { user: null } });
+  await expect(requireHost()).rejects.toThrow("REDIRECT:/login");
+});
+describe("requireAdmin", () => {
+  beforeEach(() => { vi.stubEnv("ADMIN_EMAILS", "admin@x.com"); });
+  afterEach(() => { vi.unstubAllEnvs(); });
+  const host = (o: object) => ({ data: { user: { id: "h", is_anonymous: false, ...o } } });
+  test("confirmed admin resolves", async () => {
+    getUser.mockResolvedValueOnce(host({ email: "admin@x.com", email_confirmed_at: "2026-01-01" }));
+    await expect(requireAdmin()).resolves.toMatchObject({ id: "h" });
+  });
+  test("unconfirmed admin email is NOT_FOUND", async () => {
+    getUser.mockResolvedValueOnce(host({ email: "admin@x.com" }));
+    await expect(requireAdmin()).rejects.toThrow("NOT_FOUND");
+  });
+  test("confirmed non-admin is NOT_FOUND", async () => {
+    getUser.mockResolvedValueOnce(host({ email: "u@x.com", email_confirmed_at: "2026-01-01" }));
+    await expect(requireAdmin()).rejects.toThrow("NOT_FOUND");
+  });
 });

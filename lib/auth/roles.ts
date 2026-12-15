@@ -23,6 +23,6 @@ export async function requireHost(): Promise<User> {
 
 export async function requireAdmin(): Promise<User> {
   const user = await requireHost();
-  if (!isAdminEmail(user.email)) notFound();
+  if (!user.email_confirmed_at || !isAdminEmail(user.email)) notFound();
   return user;
 }
