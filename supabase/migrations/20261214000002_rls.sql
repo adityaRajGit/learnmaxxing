@@ -15,18 +15,21 @@ create policy topics_delete on public.topics for delete to authenticated
   using (public.is_host() and owner_id = auth.uid());
 
 create policy sets_select_own on public.question_sets for select to authenticated
-  using (public.is_host() and owner_id = auth.uid());
+  using (public.is_host() and owner_id = auth.uid() and not is_general);
 create policy sets_insert_own on public.question_sets for insert to authenticated
-  with check (public.is_host() and owner_id = auth.uid() and is_general = false);
+  with check (public.is_host() and owner_id = auth.uid() and is_general = false
+    and exists (select 1 from public.topics t where t.id = question_sets.topic_id));
 create policy sets_update_own on public.question_sets for update to authenticated
-  using (public.is_host() and owner_id = auth.uid())
-  with check (public.is_host() and owner_id = auth.uid() and is_general = false);
+  using (public.is_host() and owner_id = auth.uid() and not is_general)
+  with check (public.is_host() and owner_id = auth.uid() and is_general = false
+    and exists (select 1 from public.topics t where t.id = question_sets.topic_id));
 create policy sets_delete_own on public.question_sets for delete to authenticated
-  using (public.is_host() and owner_id = auth.uid());
+  using (public.is_host() and owner_id = auth.uid() and not is_general);
 
+-- Client RLS never touches general sets or their questions (admin goes through the API).
 create policy questions_owner_all on public.questions for all to authenticated
-  using (public.is_host() and exists (select 1 from public.question_sets s where s.id = set_id and s.owner_id = auth.uid()))
-  with check (public.is_host() and exists (select 1 from public.question_sets s where s.id = set_id and s.owner_id = auth.uid()));
+  using (public.is_host() and exists (select 1 from public.question_sets s where s.id = set_id and s.owner_id = auth.uid() and not s.is_general))
+  with check (public.is_host() and exists (select 1 from public.question_sets s where s.id = set_id and s.owner_id = auth.uid() and not s.is_general));
 
 create policy documents_select_own on public.documents for select to authenticated
   using (public.is_host() and owner_id = auth.uid());
