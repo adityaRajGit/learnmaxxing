@@ -1,8 +1,8 @@
-// Validate the parsed URL, not the raw string: the URL parser strips tabs/newlines and treats "\" as "/".
-export function safeNextPath(next: string | null, origin: string): string {
+// Parse once and redirect to the parsed URL itself (never re-parse its pathname: "/..//evil.com" normalizes to "//evil.com").
+export function safeRedirectUrl(next: string | null, origin: string): URL {
   try {
     const u = new URL(next ?? "/dashboard", origin);
-    if (u.origin === origin) return u.pathname + u.search + u.hash;
+    if (u.origin === origin && !/^\/[/\\]/.test(u.pathname)) return u;
   } catch {}
-  return "/dashboard";
+  return new URL("/dashboard", origin);
 }
