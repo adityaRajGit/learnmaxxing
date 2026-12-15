@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-key -- static lookup arrays, never rendered as a list */
 import type { JSX } from "react";
 
 // 64x64 viewBox, body circle cx=32 cy=36 r=24. One stroke width, one ink colour.
