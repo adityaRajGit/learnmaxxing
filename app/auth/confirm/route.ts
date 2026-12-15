@@ -1,13 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { safeNextPath } from "@/lib/auth/safe-next";
 
 const TYPES: EmailOtpType[] = ["signup", "invite", "magiclink", "recovery", "email_change", "email"];
-
-// Only same-site paths: "/x" yes; "//x", "/\x" (browsers treat \ as /) no.
-function safeNext(next: string | null): string {
-  return next && /^\/(?![/\\])/.test(next) ? next : "/dashboard";
-}
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
@@ -16,7 +12,7 @@ export async function GET(request: NextRequest) {
   if (token_hash && type && TYPES.includes(type)) {
     const supabase = await createClient();
     const { error } = await supabase.auth.verifyOtp({ type, token_hash });
-    if (!error) return NextResponse.redirect(new URL(safeNext(searchParams.get("next")), origin));
+    if (!error) return NextResponse.redirect(new URL(safeNextPath(searchParams.get("next"), origin), origin));
   }
   return NextResponse.redirect(new URL("/login?error=link", origin));
 }
