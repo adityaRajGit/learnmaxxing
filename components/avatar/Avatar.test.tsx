@@ -27,3 +27,10 @@ test("all 512 combinations render at 24 px with the right body colour", () => {
     unmount();
   }
 });
+test("empty label is hidden from assistive tech", () => {
+  const { container } = render(<Avatar code="1-1-1" label="" />);
+  const svg = container.querySelector("svg")!;
+  expect(svg).toHaveAttribute("aria-hidden", "true");
+  expect(svg).not.toHaveAttribute("role");
+  expect(svg).not.toHaveAttribute("aria-label");
+});

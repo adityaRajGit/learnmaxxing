@@ -2,7 +2,7 @@ import { vi } from "vitest";
 vi.mock("next/navigation", () => ({ redirect: (p: string) => { throw new Error(`REDIRECT:${p}`); }, notFound: () => { throw new Error("NOT_FOUND"); } }));
 const getUser = vi.fn();
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth: { getUser } }) }));
-import { parseAdminEmails, isAdminEmail, isHostUser, requireHost, requireAdmin } from "./roles";
+import { parseAdminEmails, isAdminEmail, isHostUser, isAdminUser, requireHost, requireAdmin } from "./roles";
 
 test("parseAdminEmails trims, lowercases, drops empties", () => {
   expect(parseAdminEmails(" A@x.com , b@Y.com,,")).toEqual(new Set(["a@x.com", "b@y.com"]));
@@ -12,6 +12,13 @@ test("isAdminEmail ignores case and spaces", () => {
   expect(isAdminEmail(" ME@X.com ", "me@x.com")).toBe(true);
   expect(isAdminEmail("other@x.com", "me@x.com")).toBe(false);
   expect(isAdminEmail(null, "me@x.com")).toBe(false);
+});
+test("isAdminUser needs a confirmed admin email", () => {
+  process.env.ADMIN_EMAILS = "admin@x.com";
+  expect(isAdminUser({ email: "admin@x.com", email_confirmed_at: "2026-01-01" })).toBe(true);
+  expect(isAdminUser({ email: "admin@x.com", email_confirmed_at: undefined })).toBe(false);
+  expect(isAdminUser({ email: "other@x.com", email_confirmed_at: "2026-01-01" })).toBe(false);
+  expect(isAdminUser(null)).toBe(false);
 });
 test("isHostUser", () => {
   expect(isHostUser(null)).toBe(false);

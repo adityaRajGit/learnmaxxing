@@ -15,9 +15,14 @@ export default function ProfileForm({ initial }: { initial: { avatar: string; ni
     ev.preventDefault();
     setBusy(true);
     setMsg("");
-    const { error } = await saveProfile(createClient(), { avatar, nickname });
-    setBusy(false);
-    setMsg(error ?? "Saved!");
+    try {
+      const { error } = await saveProfile(createClient(), { avatar, nickname });
+      setMsg(error ?? "Saved!");
+    } catch {
+      setMsg("Could not save. Try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -25,9 +30,9 @@ export default function ProfileForm({ initial }: { initial: { avatar: string; ni
       <AvatarPicker value={avatar} onChange={setAvatar} />
       <label className="flex flex-col gap-1">
         Nickname
-        <input value={nickname} maxLength={20} onChange={(e) => setNickname(e.target.value)} className="w-full rounded-lg border border-ink/20 px-3 py-2" />
+        <input value={nickname} maxLength={20} onChange={(e) => setNickname(e.target.value)} className="w-full rounded-lg border-2 border-ink/30 bg-white px-3 py-2" />
       </label>
-      {msg && <p role="status">{msg}</p>}
+      <p role="status">{msg}</p>
       <button type="submit" disabled={busy} className="rounded-lg bg-accent px-4 py-2 font-display text-ink disabled:opacity-50">Save</button>
     </form>
   );

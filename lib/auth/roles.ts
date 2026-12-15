@@ -10,6 +10,10 @@ export function isAdminEmail(email: string | null | undefined, raw = process.env
   return !!email && parseAdminEmails(raw).has(email.trim().toLowerCase());
 }
 
+export function isAdminUser(user: Pick<User, "email" | "email_confirmed_at"> | null): boolean {
+  return !!user?.email_confirmed_at && isAdminEmail(user.email);
+}
+
 export function isHostUser(user: Pick<User, "is_anonymous"> | null): boolean {
   return !!user && !user.is_anonymous;
 }
@@ -23,6 +27,6 @@ export async function requireHost(): Promise<User> {
 
 export async function requireAdmin(): Promise<User> {
   const user = await requireHost();
-  if (!user.email_confirmed_at || !isAdminEmail(user.email)) notFound();
+  if (!isAdminUser(user)) notFound();
   return user;
 }

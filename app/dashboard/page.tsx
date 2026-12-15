@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { PencilSimple, SignOut } from "@phosphor-icons/react/dist/ssr";
 import { Avatar } from "@/components/avatar/Avatar";
-import { isAdminEmail, requireHost } from "@/lib/auth/roles";
+import { isAdminUser, requireHost } from "@/lib/auth/roles";
 import { readProfile } from "@/lib/avatar/profile";
 
 export default async function Dashboard() {
   const user = await requireHost();
   const { avatar, nickname } = readProfile(user);
-  const isAdmin = !!user.email_confirmed_at && isAdminEmail(user.email);
+  const isAdmin = isAdminUser(user);
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-6">
       <header className="flex flex-wrap items-center gap-3">

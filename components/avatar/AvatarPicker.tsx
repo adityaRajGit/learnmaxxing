@@ -45,7 +45,7 @@ export function AvatarPicker({ value, onChange, random }: { value: string; onCha
           ))}
         </div>
       ))}
-      <button type="button" onClick={() => onChange(randomAvatarCode(random))} className="rounded-lg border border-ink/20 px-4 py-2 font-display">
+      <button type="button" onClick={() => onChange(randomAvatarCode(random))} className="rounded-lg border-2 border-ink/30 bg-white px-4 text-ink py-2 font-display">
         <span aria-hidden="true">🎲</span> Random
       </button>
     </div>
