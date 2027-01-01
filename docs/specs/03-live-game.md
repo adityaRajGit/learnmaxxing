@@ -185,16 +185,16 @@ No new leak: every answer was already shown at its reveal.
 
 ## Acceptance checks
 
-- 3 browsers see the same question and countdowns within ~0.5 s.
-- No network response or realtime message contains `correct_index` before the reveal (DevTools check).
-- Early `advance` does nothing; 10 concurrent calls after the deadline → exactly one transition.
-- All current players answering → immediate reveal.
-- Correct at 0 s ≈ 1000, at deadline 500, wrong 0.
-- Two games from the same settings pick different random questions.
-- A friend joining at question 4 of 10 appears in standings with 0, can answer from question 4, and their review shows "joined later" for 1–3.
-- Join during the last reveal is refused.
-- Review shows each player's own answers and the group results; "Only my mistakes" filters correctly.
-- Results and review are still viewable at `/play/[code]` days later. Codes never repeat.
+- [x] 3 browsers see the same question and countdowns within ~0.5 s.
+- [x] No network response or realtime message contains `correct_index` before the reveal (DevTools check).
+- [x] Early `advance` does nothing; 10 concurrent calls after the deadline → exactly one transition.
+- [x] All current players answering → immediate reveal.
+- [x] Correct at 0 s ≈ 1000, at deadline 500, wrong 0.
+- [x] Two games from the same settings pick different random questions.
+- [x] A friend joining at question 4 of 10 appears in standings with 0, can answer from question 4, and their review shows "joined later" for 1–3.
+- [x] Join during the last reveal is refused.
+- [x] Review shows each player's own answers and the group results; "Only my mistakes" filters correctly.
+- [x] Results and review are still viewable at `/play/[code]` days later. Codes never repeat.
 
 ## Left to the builder
 
