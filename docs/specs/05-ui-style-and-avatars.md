@@ -78,7 +78,7 @@ Lobby list · "who answered" row (✓ badge on the avatar) · live standings · 
 
 ## Acceptance checks
 
-- [x] A guest can join with the random avatar in one tap, or customise it in under ~15 s.
+- [ ] (Not timed yet, try it in the game on real phones.) A guest can join with the random avatar in one tap, or customise it in under ~15 s.
 - [x] The same browser joining a second game has its avatar and nickname pre-filled.
 - [x] All 512 combinations render correctly at 24, 32, 48, and 96 px.
 - [x] Changing an avatar in the lobby updates it on every screen within ~1 s. After Start it can't be changed.

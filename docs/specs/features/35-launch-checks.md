@@ -18,13 +18,13 @@ One last pass before the link is shared publicly. What can be checked by a compu
 
 | Check | Result |
 |---|---|
-| Avatars | All 512 look right at 24 px, and samples with every colour, face and hat at 32, 48 and 96 px |
+| Avatars | All 512 look right at 24, 32, 48 and 96 px |
 | Privacy page | Was missing the import history, the cookie for hosts, what other players see, Supabase, Vercel, Cloudflare, and what stays after an account is deleted |
 | Deleting an account | Past games, rankings and reviews stay for the other players, also when the host is deleted |
-| Acceptance checks in specs 02 to 05 | Ticked, except two that need the real Claude |
+| Acceptance checks in specs 02 to 05 | Ticked, except two that need the real Claude and one that needs people: making a character in under ~15 s |
 
 ## Needs the live site (owner)
 
-- A full game on real phones over mobile data
+- A full game on real phones over mobile data. Time how long a guest takes to make a character ([spec 05](../05-ui-style-and-avatars.md#acceptance-checks))
 - The two AI checks in [spec 04](../04-ai-question-generation.md#acceptance-checks)
 - A name or address on the privacy page, so people know whom to ask to delete their account
