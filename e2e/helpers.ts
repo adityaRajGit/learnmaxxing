@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { request, type Page } from "@playwright/test";
+import { request, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
 
 process.loadEnvFile(".env.local");
 
@@ -107,3 +107,41 @@ export async function newGame() {
 /** A player's row in the list on the game screen. */
 export const playerRow = (page: Page, name: string | RegExp) =>
   page.getByRole("list", { name: "Players" }).getByRole("listitem").filter({ hasText: name });
+
+export const CORRECT = 2;
+
+/** A game with these players and 3 questions, whose phase the test controls. Options are long enough to be realistic. */
+export async function gameWith(...names: string[]) {
+  const game = await newGame();
+  const players = await Promise.all(names.map(async (nickname, i) => {
+    const session = await hostSession();
+    const api = await apiFor(session);
+    const res = await api("POST", game.join, { nickname, avatar: `${i % 8}-${i % 8}-${i % 8}` });
+    return { nickname, session, api, id: res.body.player.id as string };
+  }));
+  const { error } = await admin.from("game_questions").insert([0, 1, 2].map((index) => ({
+    game_id: game.id, index, text: `Which gas is produced at the anode in experiment ${index + 1}?`, options: ["Hydrogen", "Chlorine", "Oxygen", "Nitrogen"],
+    correct_index: CORRECT, explanation: "Oxidation occurs at the anode, releasing oxygen.",
+  })));
+  if (error) throw error;
+  /** Changes the game and tells the browsers. */
+  async function set(row: object) {
+    const res = await admin.from("games").update({ question_count: 3, last_activity_at: new Date().toISOString(), ...row }).eq("id", game.id);
+    if (res.error) throw res.error;
+    await admin.channel(`game:${game.code}`).httpSend("state", {});
+  }
+  const question = (index: number, secondsLeft = 60) => set({
+    status: "question", current_index: index, time_per_question_sec: 60,
+    phase_started_at: new Date(Date.now() - (60 - secondsLeft) * 1000).toISOString(), phase_deadline: new Date(Date.now() + secondsLeft * 1000).toISOString(),
+  });
+  return { ...game, players, set, question };
+}
+
+/** A new browser window on the game as that player. */
+export async function openGame(browser: Browser, session: Session, code: string, options: BrowserContextOptions = {}): Promise<Page> {
+  const context = await browser.newContext(options);
+  await context.addCookies(session.cookies);
+  const page = await context.newPage();
+  await page.goto(`/play/${code}`);
+  return page;
+}

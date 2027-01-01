@@ -23,10 +23,10 @@ export default function EndGame({ code, refresh }: { code: string; refresh: () =
     <section aria-label="End game" className="flex flex-col gap-2">
       <p className="font-bold">End the game for everyone?</p>
       <div className="flex justify-center gap-2">
-        <button type="button" disabled={busy} onClick={end} className="min-h-11 rounded-lg border-2 border-ink/30 px-4 font-bold disabled:opacity-50">Yes, end it</button>
+        <button type="button" disabled={busy} onClick={end} className="min-h-11 rounded-lg border-2 border-current/40 px-4 font-bold disabled:opacity-50">Yes, end it</button>
         <button type="button" disabled={busy} autoFocus onClick={() => setAsking(false)} className="min-h-11 px-4 font-bold underline">Keep playing</button>
       </div>
-      <p role="alert" className="font-bold text-red-700 empty:hidden">{error}</p>
+      <p role="alert" className="rounded-lg bg-white px-3 py-2 font-bold text-red-700 empty:hidden">{error}</p>
     </section>
   );
 }
