@@ -1,14 +1,30 @@
+import Link from "next/link";
+import { Plus } from "@phosphor-icons/react/dist/ssr";
 import { HostHeader } from "@/components/HostHeader";
-import { requireHost } from "@/lib/auth/roles";
+import { pageHost } from "@/lib/api/host-route";
+import { getDashboard } from "@/lib/content/dashboard";
+import { TopicCard } from "./TopicCard";
 
 export default async function Dashboard() {
-  const user = await requireHost();
+  const host = await pageHost();
+  const topics = await getDashboard(host);
+  const hasOwnSets = topics.some((t) => t.sets.some((s) => !s.general));
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-6">
-      <HostHeader user={user} current="dashboard" />
-      <section className="rounded-2xl bg-white p-6 text-ink">
-        <p className="font-bold">No topics yet.</p>
-      </section>
+      <HostHeader user={host.user} current="dashboard" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-black">Topics</h1>
+        <Link href="/sets/new" className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-accent px-4 font-black text-ink">
+          <Plus weight="fill" aria-hidden /> New set
+        </Link>
+      </div>
+      {!hasOwnSets && (
+        <section className="rounded-2xl bg-white p-6 text-ink">
+          <p className="font-bold">No sets of your own yet.</p>
+          <p>Press New set, pick a topic, and add your first questions.</p>
+        </section>
+      )}
+      {topics.map((topic) => <TopicCard key={topic.id} topic={topic} />)}
     </main>
   );
 }

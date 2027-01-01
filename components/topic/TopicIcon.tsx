@@ -89,5 +89,5 @@ const ICONS: Record<SubjectIcon, Icon> = {
 /** Decorative: the topic name next to it says what it is. Unknown ids show the book. */
 export function TopicIcon({ icon, size = 24 }: { icon: string; size?: number }) {
   const Glyph = ICONS[isSubjectIcon(icon) ? icon : DEFAULT_ICON];
-  return <Glyph weight="fill" size={size} aria-hidden />;
+  return <Glyph weight="fill" size={size} className="shrink-0" aria-hidden />;
 }

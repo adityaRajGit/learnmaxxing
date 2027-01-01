@@ -28,4 +28,4 @@ New sets, CSV imports and document imports all ask for a topic. They share one p
 
 ## Out of scope
 
-Renaming and deleting topics (#7), and the import forms (#9, #32).
+A screen for renaming and deleting topics (the API exists, no story covers the screen yet), and the import forms (#9, #32).

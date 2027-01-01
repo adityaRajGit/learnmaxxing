@@ -24,7 +24,7 @@ test("privacy page", async ({ page }) => {
 });
 test("dashboard shell for a host", async ({ page }) => {
   await signIn(page, newEmail());
-  await expect(page.getByText("No topics yet.")).toBeVisible();
+  await expect(page.getByText("No sets of your own yet.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Edit character" })).toHaveAttribute("href", "/profile");
   await expect(page.getByText("Admin", { exact: true })).toHaveCount(0);
 });
