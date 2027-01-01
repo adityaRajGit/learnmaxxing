@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { AvatarPicker } from "@/components/avatar/AvatarPicker";
 import { saveProfile } from "@/lib/avatar/profile";
 import { createClient } from "@/lib/supabase/client";
 
 export default function ProfileForm({ initial }: { initial: { avatar: string; nickname: string } }) {
+  const router = useRouter();
   const [avatar, setAvatar] = useState(initial.avatar);
   const [nickname, setNickname] = useState(initial.nickname);
   const [msg, setMsg] = useState("");
@@ -18,6 +20,7 @@ export default function ProfileForm({ initial }: { initial: { avatar: string; ni
     try {
       const { error } = await saveProfile(createClient(), { avatar, nickname });
       setMsg(error ?? "Saved!");
+      if (!error) router.refresh(); // the header shows the character and nickname
     } catch {
       setMsg("Could not save. Try again.");
     } finally {

@@ -18,7 +18,7 @@ Nothing else is needed for Plan 1. Local Supabase supplies its own keys, and Pla
 
 ## Before Plan 2
 
-- Plan 2 task 1: host header (Dashboard link + Sign out) on every host page. Spec 01 requires sign-out to be available everywhere; today only /dashboard has it.
+- ✅ Plan 2 task 1: host header (Dashboard link + Sign out) on every host page. Spec 01 requires sign-out to be available everywhere; done in story #3.
 
 ## Before first `db push` (and Plan 3)
 
