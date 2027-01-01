@@ -75,11 +75,6 @@ test("the picker fits a 360 px phone", async ({ page }) => {
   await page.getByRole("button", { name: "New topic" }).click();
   await expect(page.getByLabel("Topic name")).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
-  if (process.env.SHOT) {
-    await page.screenshot({ path: `${process.env.SHOT}/phone.png`, fullPage: true });
-    await page.setViewportSize({ width: 1000, height: 800 });
-    await page.screenshot({ path: `${process.env.SHOT}/desk.png`, fullPage: true });
-  }
   const box = await page.getByRole("radio", { name: "Chemistry" }).boundingBox();
   expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(40);
 });

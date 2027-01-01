@@ -30,7 +30,7 @@ export function hostRoute<C = unknown>(handler: (host: HostContext, body: JsonBo
       if (!user || !isHostUser(user)) throw new ApiError(401, "Sign in to do that.");
       return await handler({ user, isAdmin: isAdminUser(user), db }, await readBody(request), context);
     } catch (e) {
-      if (e instanceof ApiError) return Response.json({ error: e.message, field: e.field }, { status: e.status });
+      if (e instanceof ApiError) return Response.json({ error: e.message, field: e.field, details: e.details }, { status: e.status });
       console.error(e);
       return Response.json({ error: "Something went wrong. Try again." }, { status: 500 });
     }

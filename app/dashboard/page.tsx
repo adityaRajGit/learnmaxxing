@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus } from "@phosphor-icons/react/dist/ssr";
+import { Plus, UploadSimple } from "@phosphor-icons/react/dist/ssr";
 import { HostHeader } from "@/components/HostHeader";
 import { pageHost } from "@/lib/api/host-route";
 import { getDashboard } from "@/lib/content/dashboard";
@@ -14,14 +14,19 @@ export default async function Dashboard() {
       <HostHeader user={host.user} current="dashboard" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-black">Topics</h1>
-        <Link href="/sets/new" className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-accent px-4 font-black text-ink">
-          <Plus weight="fill" aria-hidden /> New set
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/sets/import" className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-white px-4 font-bold text-ink">
+            <UploadSimple weight="fill" aria-hidden /> Import CSV
+          </Link>
+          <Link href="/sets/new" className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-accent px-4 font-black text-ink">
+            <Plus weight="fill" aria-hidden /> New set
+          </Link>
+        </div>
       </div>
       {!hasOwnSets && (
         <section className="rounded-2xl bg-white p-6 text-ink">
           <p className="font-bold">No sets of your own yet.</p>
-          <p>Press New set, pick a topic, and add your first questions.</p>
+          <p>Press New set to type questions, or Import CSV to bring in a spreadsheet.</p>
         </section>
       )}
       {topics.map((topic) => <TopicCard key={topic.id} topic={topic} isAdmin={host.isAdmin} />)}
