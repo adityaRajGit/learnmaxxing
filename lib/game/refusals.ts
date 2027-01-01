@@ -13,6 +13,7 @@ const REFUSALS: Record<string, [number, string]> = {
   host_stays: [409, "The host can't leave the game."],
   topic_not_found: [404, "Topic not found."],
   set_not_found: [404, "Set not found."],
+  game_not_finished: [409, "This game isn't over yet."],
   times_up: [409, "Time's up."],
   no_sets: [400, "Tick at least one set."],
   no_playable_questions: [409, "No playable questions in the selected sets."],
