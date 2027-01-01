@@ -1,19 +1,32 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { flushSync } from "react-dom";
 import { Plus } from "@phosphor-icons/react/dist/ssr";
+import { RunMessage } from "@/components/import/RunMessage";
+import { useRun } from "@/components/import/useRun";
 import { callApi, type ApiResult } from "@/lib/api/client";
 import type { QuestionContent } from "@/lib/content/question-rules";
 import type { Question, QuestionStatus } from "@/lib/content/types";
+import type { ImportRun } from "@/lib/import/rules";
 import { QuestionForm } from "./QuestionForm";
 import { QuestionItem } from "./QuestionItem";
 
 const tab = "min-h-11 rounded-lg px-4 font-bold aria-pressed:bg-ink aria-pressed:text-white";
 
-export function SetEditor({ setId, initialQuestions }: { setId: string; initialQuestions: Question[] }) {
+type Props = {
+  setId: string;
+  initialQuestions: Question[];
+  /** The import that is adding questions to this set right now. */
+  initialRun: ImportRun | null;
+  /** Start with the drafts to review. */
+  showDrafts: boolean;
+};
+
+export function SetEditor({ setId, initialQuestions, initialRun, showDrafts }: Props) {
   const [questions, setQuestions] = useState(initialQuestions);
-  const [draftsOnly, setDraftsOnly] = useState(false);
+  const [draftsOnly, setDraftsOnly] = useState(showDrafts);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [adding, setAdding] = useState(false);
   const [message, setMessage] = useState("");
@@ -36,13 +49,18 @@ export function SetEditor({ setId, initialQuestions }: { setId: string; initialQ
 
   const api = `/api/sets/${setId}/questions`;
 
+  async function reload() {
+    const fresh = await callApi<{ questions: Question[] }>("GET", api);
+    if (fresh.data) show(fresh.data.questions);
+  }
+  const [run] = useRun(initialRun, (ended) => { if (ended.status === "done") inOrder(reload); });
+
   /** Shows a failure and puts the list back to what the server has. */
   async function failed(res: ApiResult<unknown>): Promise<boolean> {
     if (res.error === undefined) return false;
     setMessage("");
     setError(res.error);
-    const fresh = await callApi<{ questions: Question[] }>("GET", api);
-    if (fresh.data) show(fresh.data.questions);
+    await reload();
     return true;
   }
   function done(text: string) {
@@ -98,6 +116,12 @@ export function SetEditor({ setId, initialQuestions }: { setId: string; initialQ
   return (
     <section aria-labelledby="questions-heading" className="flex flex-col gap-4 rounded-2xl bg-white p-6 text-ink">
       <h2 id="questions-heading" className="text-xl font-black">Questions</h2>
+      {run && (
+        <div className="rounded-xl bg-ink/5 p-4 font-bold">
+          <p role="status"><RunMessage run={run} /></p>
+          {run.status === "failed" && !run.set && <p className="font-normal">This set was still empty, so it is gone. <Link href="/dashboard" className="font-bold underline">Back to the dashboard</Link></p>}
+        </div>
+      )}
       <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
         <button type="button" aria-pressed={!draftsOnly} onClick={() => setDraftsOnly(false)} className={tab}>All ({questions.length})</button>
         <button type="button" aria-pressed={draftsOnly} onClick={() => setDraftsOnly(true)} className={tab}>Drafts to review ({drafts.length})</button>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { TopicPicker } from "@/components/topic/TopicPicker";
+import { EMPTY_SET, namedAfter, newSetBody, SetFields } from "@/components/topic/SetFields";
 import { callApi } from "@/lib/api/client";
 import type { CsvPreview } from "@/lib/content/csv-import";
 import { LETTERS } from "@/lib/content/question-rules";
@@ -12,12 +12,8 @@ const MAX_BYTES = 1024 * 1024;
 
 export default function ImportForm({ initialTopics, isAdmin }: { initialTopics: Topic[]; isAdmin: boolean }) {
   const router = useRouter();
-  const [topics, setTopics] = useState(initialTopics);
-  const [topic, setTopic] = useState<Topic>();
   const [file, setFile] = useState<File>();
-  const [name, setName] = useState("");
-  const [named, setNamed] = useState(false); // the host typed a name, so a new file must not replace it
-  const [general, setGeneral] = useState(false);
+  const [set, setSet] = useState(EMPTY_SET);
   const [checked, setChecked] = useState<{ csv: string; preview: CsvPreview }>();
   const [error, setError] = useState<{ message: string; details?: string[] }>();
   const [busy, setBusy] = useState(false);
@@ -26,7 +22,7 @@ export default function ImportForm({ initialTopics, isAdmin }: { initialTopics: 
     setFile(next);
     setChecked(undefined);
     setError(undefined);
-    if (next && !named) setName([...next.name.replace(/\.[^.]*$/, "")].slice(0, 100).join(""));
+    if (next) setSet(namedAfter(next));
   }
 
   async function check() {
@@ -48,9 +44,7 @@ export default function ImportForm({ initialTopics, isAdmin }: { initialTopics: 
   }
 
   async function create(csv: string) {
-    const res = await callApi<{ setId: string }>("POST", "/api/csv/import", {
-      csv, topicId: topic?.id, name, general: general && !!topic?.general,
-    });
+    const res = await callApi<{ setId: string }>("POST", "/api/csv/import", { csv, ...newSetBody(set) });
     if (res.data) router.push(`/sets/${res.data.setId}`);
     else setError({ message: res.error, details: res.details });
     return !!res.data;
@@ -79,23 +73,7 @@ export default function ImportForm({ initialTopics, isAdmin }: { initialTopics: 
           className="w-full min-w-0 rounded-lg border-2 border-ink/30 bg-white p-2 file:mr-3 file:min-h-9 file:rounded-md file:bg-ink/10 file:px-3 file:font-bold"
         />
       </label>
-      <TopicPicker
-        topics={topics}
-        value={topic?.id ?? ""}
-        onChange={setTopic}
-        onCreated={(t) => setTopics((list) => [...list, t].sort((a, b) => a.name.localeCompare(b.name)))}
-        isAdmin={isAdmin}
-      />
-      <label className="flex flex-col gap-1">
-        Set name
-        <input required value={name} onChange={(e) => { setName(e.target.value); setNamed(e.target.value !== ""); }} className="w-full rounded-lg border-2 border-ink/30 bg-white px-3 py-2" />
-      </label>
-      {isAdmin && topic?.general && (
-        <label className="flex min-h-11 items-center gap-2">
-          <input type="checkbox" checked={general} onChange={(e) => setGeneral(e.target.checked)} className="size-5" />
-          General set (every host can play it)
-        </label>
-      )}
+      <SetFields initialTopics={initialTopics} isAdmin={isAdmin} value={set} onChange={setSet} />
       <div role="alert" className="flex flex-col gap-2 text-red-700 empty:hidden">
         {error && <p className="font-bold">{error.message}</p>}
         {error?.details && (
