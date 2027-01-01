@@ -1,5 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { admin, apiFor, hostSession } from "./helpers";
+import { forgetRuns, remember } from "./import-helpers";
+
+test.afterAll(forgetRuns);
 
 async function hostWithRuns() {
   const session = await hostSession();
@@ -14,7 +17,7 @@ async function hostWithRuns() {
 
 test("5 runs at once with 1 import left: exactly one counts", async () => {
   const { create, change, userId } = await hostWithRuns();
-  const ids = await Promise.all(Array.from({ length: 5 }, async () => (await create()).body.id as string));
+  const ids = await Promise.all(Array.from({ length: 5 }, async () => remember((await create()).body.id)));
   const { error } = await admin.from("documents").insert([1, 2].map(() => ({ owner_id: userId, filename: "old.txt", status: "done", settings: { count: 5 }, quota_counted_at: new Date().toISOString() })));
   expect(error).toBeNull();
   await Promise.all(ids.map((id) => change(id, { status: "generating", generating_started_at: new Date().toISOString() })));
@@ -26,6 +29,7 @@ test("5 runs at once with 1 import left: exactly one counts", async () => {
 test("a stuck run is ended and refunded when its status is read, and its file and empty set go", async () => {
   const { session, create, change, run } = await hostWithRuns();
   const { id, path } = (await create()).body;
+  remember(id);
   expect((await session.db.storage.from("documents").upload(path, new Blob(["Acids"], { type: "text/plain" }))).error).toBeNull();
   const ago = (s: number) => new Date(Date.now() - s * 1000).toISOString();
   await change(id, { status: "generating", generating_started_at: ago(200), quota_counted_at: ago(190) });
