@@ -39,6 +39,13 @@ export type ImportRun = {
   /** Questions asked for, and questions saved. */
   requested: number;
   saved: number | null;
+  /** Whether it used up an import. "refunded" means it did, and the host got it back. */
+  quota: "counted" | "refunded" | "unused";
   /** Null once the set is deleted. */
   set: { id: string; name: string } | null;
 };
+
+/** Each user's AI imports, for life. Admins don't have this limit. */
+export const AI_IMPORTS_PER_USER = 3;
+/** AI imports per UTC day across the whole site, admins included. Together with the spend limit in the Claude Console, this caps the bill. */
+export const AI_IMPORTS_PER_DAY = 200;
