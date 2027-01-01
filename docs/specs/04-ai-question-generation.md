@@ -32,7 +32,7 @@ No LangChain/LangGraph: one API call plus validation.
 | Limit | Value | Why |
 |---|---|---|
 | File types | `.pdf`, `.docx`, `.txt`, checked by extension **and** magic bytes | API reads PDF/text; DOCX converted to text |
-| File size | ≤ 32 MB | API request limit |
+| File size | PDF ≤ 23 MB, others ≤ 32 MB | API requests can be 32 MB, and a PDF grows by a third when it is sent |
 | Document size | ≤ **100K input tokens** (≈ 40–50 PDF pages, ≈ 150 text pages), measured with `count_tokens` | Keeps Haiku in its cheaper tier; bigger → "Too large. Split it and import a section." |
 | AI imports per user | **3, lifetime** (constant `AI_IMPORTS_PER_USER`). Admins exempt | Open sign-up: bounds per-account spend. Raised later via payments (out of scope) |
 | AI imports site-wide | **200 per UTC day** (constant `AI_IMPORTS_PER_DAY`), admins included | Backstop vs throwaway accounts (~$4/day worst case). Also set a Claude Console spend limit |
