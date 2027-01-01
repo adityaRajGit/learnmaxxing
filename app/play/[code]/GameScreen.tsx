@@ -8,6 +8,7 @@ import Framed from "./Framed";
 import Lobby from "./Lobby";
 import PlayerList from "./PlayerList";
 import QuestionScreen from "./QuestionScreen";
+import RevealScreen, { revealSummary } from "./RevealScreen";
 
 /** The live page: one screen per phase. */
 export default function GameScreen({ code, playerId }: { code: string; playerId: string }) {
@@ -25,7 +26,7 @@ export default function GameScreen({ code, playerId }: { code: string; playerId:
   }
   if (!state || !clock) return <Framed code={code}><p role="status">{error ?? "Loading the game…"}</p></Framed>;
 
-  const playing = state.status === "starting" || (state.status === "question" && state.question);
+  const playing = state.status === "starting" || ((state.status === "question" || state.status === "reveal") && state.question);
   return (
     <>
       {state.status === "lobby" && <Framed code={code}><Lobby state={state} online={online} refresh={refresh} /></Framed>}
@@ -36,12 +37,14 @@ export default function GameScreen({ code, playerId }: { code: string; playerId:
         </div>
       )}
       {state.status === "question" && state.question && <QuestionScreen key={state.question.index} state={state} clock={clock} refresh={refresh} />}
-      {/* Issues #21 and #22 replace this with the reveal and the final ranking. */}
-      {(state.status === "reveal" || state.status === "finished") && (
+      {state.status === "reveal" && state.question && state.reveal && <RevealScreen key={state.question.index} state={state} clock={clock} />}
+      {/* Always present, because screen readers only announce changes to text that is already there. */}
+      <p role="status" className="sr-only">{state.status === "reveal" && revealSummary(state)}</p>
+      {/* Issue #22 replaces this with the final ranking. */}
+      {state.status === "finished" && (
         <Framed code={code}>
           <div className="flex flex-col gap-4">
-            <h2 className="text-2xl font-black">{state.status === "reveal" ? `Answer ${(state.current_index ?? 0) + 1} of ${state.question_count}` : "Game over"}</h2>
-            {state.phase_deadline && <Countdown deadline={state.phase_deadline} clock={clock} className="text-5xl" />}
+            <h2 className="text-2xl font-black">Game over</h2>
             <PlayerList state={state} online={online} />
           </div>
         </Framed>

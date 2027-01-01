@@ -10,6 +10,23 @@
   --color-answer-c: #f59e0b;
   --color-answer-d: #6a45f5;
   --font-display: var(--font-nunito);
+
+  /* Each ends at the element's resting style, so skipping the animation changes nothing else. */
+  --animate-grow: grow 0.5s ease-out;
+  --animate-fade-tile: fade-tile 0.6s ease-out;
+  --animate-slide-rank: slide-rank 0.7s 0.4s ease-in-out backwards;
+
+  @keyframes grow {
+    from { scale: 1; }
+    60% { scale: 1.08; }
+  }
+  @keyframes fade-tile {
+    from { background-color: var(--tile); }
+  }
+  /* --rows: how many rows lower it was before. Rows are 0.25rem apart. */
+  @keyframes slide-rank {
+    from { translate: 0 calc(var(--rows) * (100% + 0.25rem)); }
+  }
 }
 
 body {
