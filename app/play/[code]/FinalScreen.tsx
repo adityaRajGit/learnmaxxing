@@ -1,6 +1,8 @@
 import { Avatar } from "@/components/avatar/Avatar";
 import type { PlayerState } from "@/lib/game/state";
 import NextGame from "./NextGame";
+import Review from "./Review";
+import Tabs from "./Tabs";
 
 const CONFETTI = ["bg-answer-a", "bg-answer-b", "bg-answer-c", "bg-answer-d", "bg-accent"];
 
@@ -88,8 +90,13 @@ export default function FinalScreen({ state }: { state: PlayerState }) {
       {state.current_index === null ? <p>The game ended before the first question.</p> : (
         <>
           {state.standings![0].score > 0 && <Confetti />}
-          <Podium state={state} />
-          <Ranking state={state} />
+          <Tabs
+            label="Results"
+            tabs={[
+              { id: "ranking", title: "Ranking", content: <div className="flex flex-col gap-6"><Podium state={state} /><Ranking state={state} /></div> },
+              { id: "review", title: "Review", content: <Review state={state} /> },
+            ]}
+          />
         </>
       )}
       <NextGame state={state} />
