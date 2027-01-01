@@ -175,7 +175,7 @@ RLS on for every table.
 
 ## Realtime channel access
 
-One Broadcast channel per game: `game:{code}`. **Ceiling:** readable by anyone who knows the code. Accepted because payloads never carry correct answers before the reveal. Upgrade path: Realtime private channels with RLS on `realtime.messages`.
+One Broadcast channel per game: `game:{code}`. **Ceiling:** anyone who knows the code can read it and send fake messages on it. Accepted because messages only signal a change: clients fetch the game from the API, so a fake message can't change a question, score or phase. Upgrade path: Realtime private channels with RLS on `realtime.messages`.
 
 ## Left to the builder
 

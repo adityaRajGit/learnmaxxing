@@ -42,10 +42,7 @@ test("shows general and own sets in a topic with matching counts", async ({ page
   await expect(own.getByRole("link", { name: "My notes" })).toBeVisible();
   await expect(page.getByText("Not yours")).toHaveCount(0);
 
-  const start = topic.getByRole("button", { name: `Start game: ${name}` });
-  await expect(start).toBeEnabled();
-  await start.click();
-  await expect(topic.getByText("Games aren't ready yet.")).toBeVisible();
+  await expect(topic.getByRole("button", { name: `Start game: ${name}` })).toBeEnabled();
 });
 
 test("a topic with only drafts can't be started", async ({ page }) => {

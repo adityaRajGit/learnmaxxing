@@ -50,7 +50,7 @@ select is((select count(*) from public.list_general_sets())::int, 0, 'guest gets
 reset role;
 delete from auth.users where id = '00000000-0000-0000-0000-0000000000a1';
 select is((select count(*) from public.topics where owner_id = '00000000-0000-0000-0000-0000000000a1')::int, 0, 'deleting A removes A''s private topics');
-select ok((select host_id is null from public.games limit 1) and (select user_id is null from public.game_players limit 1), 'games and player rows survive with nulls');
+select ok((select host_id is null from public.games where id = '00000000-0000-0000-0000-000000000301') and (select bool_and(user_id is null) from public.game_players where game_id = '00000000-0000-0000-0000-000000000301'), 'games and player rows survive with nulls');
 -- Story #2
 select is_empty($$
   select r, t, p from unnest(array['anon', 'authenticated']) r,
