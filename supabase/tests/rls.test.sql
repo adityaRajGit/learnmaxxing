@@ -1,5 +1,5 @@
 begin;
-select plan(19);
+select plan(21);
 create schema tests;
 create function tests.act_as(uid uuid, anon boolean) returns void language plpgsql as $$
 begin
@@ -32,7 +32,7 @@ select is((select published_count from public.list_general_sets('00000000-0000-0
 select lives_ok($$insert into public.topics (name, owner_id) values ('Physics A', '00000000-0000-0000-0000-0000000000a1')$$, 'A creates own private topic');
 select throws_ok($$insert into public.topics (name, owner_id) values ('Hack', '00000000-0000-0000-0000-0000000000b1')$$, '42501', null, 'cannot create topic for B');
 select throws_ok($$insert into public.question_sets (topic_id, owner_id, name, is_general, origin) values ('00000000-0000-0000-0000-000000000101', '00000000-0000-0000-0000-0000000000a1', 'G', true, 'manual')$$, '42501', null, 'hosts cannot create general sets');
-select is((select count(*) from public.games)::int + (select count(*) from public.game_players)::int + (select count(*) from public.answers)::int + (select count(*) from public.game_questions)::int, 0, 'game tables deny-all to clients');
+select throws_ok('select 1 from public.games', '42501', null, 'game tables deny-all to clients');
 select is((select count(*) from public.list_general_sets())::int, 1, 'A lists exactly one general set');
 select is((select id from public.list_general_sets()), '00000000-0000-0000-0000-000000000209'::uuid, 'and it is the general one');
 select is((select count(*) from public.question_sets where id = '00000000-0000-0000-0000-000000000209')::int, 0, 'general sets not directly selectable');
@@ -51,5 +51,17 @@ reset role;
 delete from auth.users where id = '00000000-0000-0000-0000-0000000000a1';
 select is((select count(*) from public.topics where owner_id = '00000000-0000-0000-0000-0000000000a1')::int, 0, 'deleting A removes A''s private topics');
 select ok((select host_id is null from public.games limit 1) and (select user_id is null from public.game_players limit 1), 'games and player rows survive with nulls');
+-- Story #2
+select is_empty($$
+  select r, t, p from unnest(array['anon', 'authenticated']) r,
+    unnest(array['games', 'game_questions', 'game_players', 'answers']) t,
+    unnest(array['select', 'insert', 'update', 'delete', 'truncate', 'references', 'trigger']) p
+  where has_table_privilege(r, 'public.' || t, p)
+$$, 'clients have no privileges on game tables');
+select is_empty($$
+  select policyname from pg_policies
+  where schemaname = 'public'
+    and regexp_replace(coalesce(qual, '') || coalesce(with_check, ''), 'SELECT (auth\.uid|(public\.)?is_host)\(\)', '', 'g') ~ '(uid|is_host)\(\)'
+$$, 'policies call auth.uid() and is_host() once per query');
 select * from finish();
 rollback;

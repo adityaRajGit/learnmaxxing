@@ -28,7 +28,7 @@ Nothing else is needed for Plan 1. Local Supabase supplies its own keys, and Pla
 | ⬜ | Confirm the hosted **email OTP length is 6** | the sign-in form asks for 6 digits | 1 min |
 | ⬜ | Paste the email template **subjects** as well as the bodies | the template files carry both | 2 min |
 | ⬜ | **Never run `supabase config push`** with this `config.jsonc` | its local 1000/h rate limits would go to production | — |
-| ⬜ | Fold the schema hardening into the unpushed migrations before the first push: `\s` trimming checks, `update of name, owner_id` on `topics_private_name_check`, a pinned `search_path` on the trigger functions, FK indexes, `(select auth.uid())` / `(select public.is_host())` wrapping in policies, and `revoke all` on the game tables from anon and authenticated | pushed migrations are hard to change | 30 min |
+| ✅ | Fold the schema hardening into the unpushed migrations before the first push: `\s` trimming checks, `update of name, owner_id` on `topics_private_name_check`, a pinned `search_path` on the trigger functions, FK indexes, `(select auth.uid())` / `(select public.is_host())` wrapping in policies, and `revoke all` on the game tables from anon and authenticated | pushed migrations are hard to change | 30 min |
 
 ## Before Plan 3 — Live game with friends over the internet
 

@@ -1,14 +1,14 @@
 -- Schema per docs/specs/01-data-model-and-security.md (tables only; policies are in the next migration, RLS is enabled at the end).
 
 create function public.question_options_valid(opts text[]) returns boolean
-language sql immutable as $$
+language sql immutable set search_path = '' as $$
   select array_ndims(opts) = 1 and array_lower(opts, 1) = 1 and cardinality(opts) = 4
-    and not exists (select 1 from unnest(opts) o where char_length(o) > 200 or char_length(btrim(o)) < 1)
-    and (select count(distinct lower(btrim(o))) from unnest(opts) o) = 4
+    and not exists (select 1 from unnest(opts) o where char_length(o) > 200 or o !~ '\S')
+    and (select count(distinct lower(regexp_replace(o, '^\s+|\s+$', '', 'g'))) from unnest(opts) o) = 4
 $$;
 
 create function public.set_updated_at() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = '' as $$
 begin
   new.updated_at = now();
   return new;
@@ -17,7 +17,7 @@ end $$;
 create table public.topics (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
-  name text not null check (char_length(btrim(name)) between 1 and 60 and name = btrim(name)),
+  name text not null check (char_length(name) between 1 and 60 and name !~ '^\s|\s$'),
   owner_id uuid references auth.users (id) on delete cascade,
   icon text not null default 'book'
 );
@@ -25,16 +25,16 @@ create unique index topics_general_name_uq on public.topics (lower(name)) where 
 create unique index topics_private_name_uq on public.topics (owner_id, lower(name)) where owner_id is not null;
 
 create function public.topics_private_name_check() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = '' as $$
 begin
   if new.owner_id is not null and exists (
-    select 1 from public.topics t where t.owner_id is null and lower(btrim(t.name)) = lower(btrim(new.name))
+    select 1 from public.topics t where t.owner_id is null and lower(t.name) = lower(regexp_replace(new.name, '^\s+|\s+$', '', 'g'))
   ) then
     raise exception 'topic_name_taken_by_general';
   end if;
   return new;
 end $$;
-create trigger topics_private_name_check before insert or update on public.topics
+create trigger topics_private_name_check before insert or update of name, owner_id on public.topics
   for each row execute function public.topics_private_name_check();
 
 create table public.question_sets (
@@ -42,7 +42,7 @@ create table public.question_sets (
   created_at timestamptz not null default now(),
   topic_id uuid not null references public.topics (id) on delete cascade,
   owner_id uuid references auth.users (id) on delete set null,
-  name text not null check (char_length(name) <= 100 and char_length(btrim(name)) >= 1),
+  name text not null check (char_length(name) <= 100 and name ~ '\S'),
   is_general boolean not null default false,
   origin text not null check (origin in ('manual', 'csv', 'ai')),
   updated_at timestamptz not null default now()
@@ -51,7 +51,7 @@ create trigger question_sets_updated_at before update on public.question_sets
   for each row execute function public.set_updated_at();
 
 create function public.question_sets_general_check() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = '' as $$
 begin
   if new.is_general and exists (
     select 1 from public.topics t where t.id = new.topic_id and t.owner_id is not null
@@ -78,7 +78,7 @@ create table public.questions (
   created_at timestamptz not null default now(),
   set_id uuid not null references public.question_sets (id) on delete cascade,
   position int not null,
-  text text not null check (char_length(text) <= 500 and char_length(btrim(text)) >= 1),
+  text text not null check (char_length(text) <= 500 and text ~ '\S'),
   options text[] not null check (public.question_options_valid(options)),
   correct_index smallint not null check (correct_index between 0 and 3),
   explanation text check (char_length(explanation) <= 1000),
@@ -130,7 +130,7 @@ create table public.game_questions (
   created_at timestamptz not null default now(),
   game_id uuid not null references public.games (id) on delete cascade,
   index int not null,
-  text text not null check (char_length(text) <= 500 and char_length(btrim(text)) >= 1),
+  text text not null check (char_length(text) <= 500 and text ~ '\S'),
   options text[] not null check (public.question_options_valid(options)),
   correct_index smallint not null check (correct_index between 0 and 3),
   explanation text,
@@ -143,7 +143,7 @@ create table public.game_players (
   created_at timestamptz not null default now(),
   game_id uuid not null references public.games (id) on delete cascade,
   user_id uuid references auth.users (id) on delete set null,
-  nickname text not null check (char_length(btrim(nickname)) between 1 and 20 and nickname = btrim(nickname)),
+  nickname text not null check (char_length(nickname) between 1 and 20 and nickname !~ '^\s|\s$'),
   avatar text not null check (avatar ~ '^[0-7]-[0-7]-[0-7]$'),
   joined_at_index int not null default 0,
   score int not null default 0,
@@ -167,6 +167,17 @@ create table public.answers (
   answered_at timestamptz not null default now(),
   unique (player_id, question_index)
 );
+
+-- Foreign keys not already covered by a unique index.
+create index question_sets_topic_id_idx on public.question_sets (topic_id);
+create index question_sets_owner_id_idx on public.question_sets (owner_id);
+create index questions_set_id_position_idx on public.questions (set_id, position);
+create index documents_owner_id_idx on public.documents (owner_id);
+create index documents_set_id_idx on public.documents (set_id);
+create index games_host_id_idx on public.games (host_id);
+create index games_topic_id_idx on public.games (topic_id);
+create index game_players_user_id_idx on public.game_players (user_id);
+create index answers_game_id_idx on public.answers (game_id);
 
 alter table public.topics enable row level security;
 alter table public.question_sets enable row level security;
