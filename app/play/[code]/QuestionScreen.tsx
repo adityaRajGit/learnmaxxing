@@ -8,13 +8,7 @@ import type { Clock } from "@/lib/game/clock";
 import type { PlayerState } from "@/lib/game/state";
 import Countdown from "./Countdown";
 import Standings from "./Standings";
-
-const TILES = [
-  { letter: "A", colours: "bg-answer-a text-white" },
-  { letter: "B", colours: "bg-answer-b text-white" },
-  { letter: "C", colours: "bg-answer-c text-ink" },
-  { letter: "D", colours: "bg-answer-d text-white" },
-];
+import { TILES } from "./tiles";
 
 function WhoAnswered({ state }: { state: PlayerState }) {
   const answered = state.answered ?? [];
