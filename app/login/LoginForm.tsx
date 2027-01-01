@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { CaptchaBox } from "@/components/CaptchaBox";
+import { Captcha, CaptchaError } from "@/lib/auth/captcha";
 import { createClient } from "@/lib/supabase/client";
 
 const input = "w-full rounded-lg border-2 border-ink/30 bg-white px-3 py-2";
@@ -14,8 +16,10 @@ export default function LoginForm({ initialError }: { initialError?: string }) {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState(initialError ?? "");
   const [busy, setBusy] = useState(false);
+  const [captcha] = useState(() => new Captcha());
 
-  function fail(e: { status?: number }, fallback: string) {
+  function fail(e: { status?: number; code?: string }, fallback: string) {
+    if (e.code === "captcha_failed") return setError(new CaptchaError().message);
     setError(e.status === 429 ? "Too many attempts. Wait a minute and try again." : fallback);
   }
 
@@ -24,14 +28,14 @@ export default function LoginForm({ initialError }: { initialError?: string }) {
     setBusy(true);
     setError("");
     try {
-      const { error: e } = await createClient().auth.signInWithOtp({
+      const { error: e } = await captcha.run((captchaToken) => createClient().auth.signInWithOtp({
         email,
-        options: { shouldCreateUser: true, emailRedirectTo: `${location.origin}/auth/confirm` },
-      });
+        options: { shouldCreateUser: true, emailRedirectTo: `${location.origin}/auth/confirm`, captchaToken },
+      }));
       if (e) return fail(e, "Could not send the email. Check the address and try again.");
       setSent(true);
-    } catch {
-      setError("Could not send the email. Check the address and try again.");
+    } catch (e) {
+      setError(e instanceof CaptchaError ? e.message : "Could not send the email. Check the address and try again.");
     } finally {
       setBusy(false);
     }
@@ -59,6 +63,7 @@ export default function LoginForm({ initialError }: { initialError?: string }) {
           Email
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={input} />
         </label>
+        <CaptchaBox captcha={captcha} />
         <p role="alert" className="text-red-700">{error}</p>
         <button type="submit" disabled={busy} className={button}>Send sign-in email</button>
       </form>
@@ -79,6 +84,7 @@ export default function LoginForm({ initialError }: { initialError?: string }) {
           className={input}
         />
       </label>
+      <CaptchaBox captcha={captcha} />
       <p role="alert" className="text-red-700">{error}</p>
       <button type="submit" disabled={busy} className={button}>Sign in</button>
       <button type="button" disabled={busy} onClick={() => send()} className="underline">Send a new code</button>

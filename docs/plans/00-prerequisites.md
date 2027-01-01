@@ -64,7 +64,7 @@ Local testing in several browser tabs works without these. **Playing with friend
 | ⬜ | Sign up for a transactional email provider with a free tier and get its **SMTP** details | Supabase's built-in email is rate-limited; magic links stop arriving with real sign-ups | 15 min |
 | ⬜ | Supabase → **Authentication → SMTP Settings**: enter those details | sends sign-in emails reliably | 5 min |
 | ⬜ | Create a free **Cloudflare Turnstile** widget (site key + secret key) | CAPTCHA against bots and throwaway accounts | 10 min |
-| ⬜ | Supabase → **Authentication → Attack Protection**: enable CAPTCHA with the Turnstile secret, and give the site key for the app (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`) | required by spec 01 before public deploy; the app-side widget is a small pre-launch task | 5 min |
+| ⬜ | Add the site key to Vercel as `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and **deploy**. Only then, Supabase → **Authentication → Attack Protection**: enable CAPTCHA with the Turnstile secret key | required by spec 01 before public deploy. In the other order, nobody can sign in until the deploy | 5 min |
 | ⬜ | Read `/privacy` and check it matches reality | open sign-up collects emails and documents | 5 min |
 | ⬜ | Add `.superpowers/` to `.gitignore` if it isn't there (Plan 1 Task 1 does this) | design mockups stay out of the repo | — |
 
