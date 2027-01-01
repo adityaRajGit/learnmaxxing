@@ -3,7 +3,7 @@ export type ApiResult<T> = { data: T; error?: undefined } | { data?: undefined; 
 const OFFLINE = "Could not reach the server. Check your connection and try again.";
 
 /** Calls one of our JSON routes. Never throws: failures come back as a message to show. */
-export async function callApi<T>(method: "POST" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<ApiResult<T>> {
+export async function callApi<T>(method: "GET" | "POST" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<ApiResult<T>> {
   try {
     const res = await fetch(path, {
       method,

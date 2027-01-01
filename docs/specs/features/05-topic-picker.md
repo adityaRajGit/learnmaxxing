@@ -18,7 +18,7 @@ New sets, CSV imports and document imports all ask for a topic. They share one p
 
 ## Where it appears first
 
-`/sets/new`: topic + set name → creates an empty set through the #4 API and confirms it. Admins can tick "General" when the chosen topic is general. #7 adds the dashboard link, and #8 makes it open the set editor.
+`/sets/new`: topic + set name → creates an empty set through the #4 API. Admins can tick "General" when the chosen topic is general. #7 adds the dashboard link, and #8 makes it open the set editor afterwards.
 
 ## Acceptance checks
 

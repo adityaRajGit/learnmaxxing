@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { TopicIcon } from "@/components/topic/TopicIcon";
 import type { DashboardTopic, SetSummary } from "@/lib/content/dashboard";
 import { StartGameButton } from "./StartGameButton";
@@ -22,7 +23,7 @@ function details(set: SetSummary): string {
   return parts.join(" · ");
 }
 
-export function TopicCard({ topic }: { topic: DashboardTopic }) {
+export function TopicCard({ topic, isAdmin }: { topic: DashboardTopic; isAdmin: boolean }) {
   const headingId = `topic-${topic.id}`;
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4 rounded-2xl bg-white p-6 text-ink">
@@ -40,7 +41,9 @@ export function TopicCard({ topic }: { topic: DashboardTopic }) {
         {topic.sets.map((set) => (
           <li key={set.id} className="py-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="min-w-0 font-bold wrap-anywhere">{set.name}</span>
+              {set.general && !isAdmin
+                ? <span className="min-w-0 font-bold wrap-anywhere">{set.name}</span>
+                : <Link href={`/sets/${set.id}`} className="min-w-0 py-2 font-bold underline wrap-anywhere">{set.name}</Link>}
               <Badge general={set.general} />
             </div>
             <p className="text-sm">{details(set)}</p>
