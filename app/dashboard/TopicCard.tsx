@@ -50,7 +50,7 @@ export function TopicCard({ topic, isAdmin }: { topic: DashboardTopic; isAdmin: 
           </li>
         ))}
       </ul>
-      <StartGameButton topicName={topic.name} playable={topic.published > 0} />
+      <StartGameButton topicId={topic.id} topicName={topic.name} playable={topic.published > 0} />
     </section>
   );
 }
