@@ -1,6 +1,6 @@
-/** An error whose message is safe to show to the user. `field` names the form input it belongs to. */
+/** An error whose message is safe to show to the user. `field` names the form input it belongs to; `details` lists several problems. */
 export class ApiError extends Error {
-  constructor(readonly status: number, message: string, readonly field?: string) {
+  constructor(readonly status: number, message: string, readonly field?: string, readonly details?: string[]) {
     super(message);
   }
 }

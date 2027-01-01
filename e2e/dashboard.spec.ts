@@ -86,9 +86,4 @@ test("the longest names fit a 360 px phone", async ({ page }) => {
   await openAs(page, host);
   await expect(card(page, "Drawing")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
-  if (process.env.SHOT) {
-    await page.screenshot({ path: `${process.env.SHOT}/phone.png`, fullPage: true });
-    await page.setViewportSize({ width: 1000, height: 800 });
-    await page.screenshot({ path: `${process.env.SHOT}/desk.png` });
-  }
 });

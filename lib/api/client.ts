@@ -1,4 +1,4 @@
-export type ApiResult<T> = { data: T; error?: undefined } | { data?: undefined; error: string; field?: string };
+export type ApiResult<T> = { data: T; error?: undefined } | { data?: undefined; error: string; field?: string; details?: string[] };
 
 const OFFLINE = "Could not reach the server. Check your connection and try again.";
 
@@ -11,7 +11,7 @@ export async function callApi<T>(method: "GET" | "POST" | "PATCH" | "DELETE", pa
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const json = res.status === 204 ? null : await res.json();
-    return res.ok ? { data: json as T } : { error: json.error ?? OFFLINE, field: json.field };
+    return res.ok ? { data: json as T } : { error: json.error ?? OFFLINE, field: json.field, details: json.details };
   } catch {
     return { error: OFFLINE };
   }

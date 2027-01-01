@@ -98,7 +98,6 @@ test("review drafts: publish selected, then all", async ({ page }) => {
   await expect(page.getByText("From your document: Quote 1")).toBeVisible();
   await expect(page.getByRole("button", { name: /Move question/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Publish selected (0)" })).toBeDisabled();
-  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/desk.png`, fullPage: true });
   await page.getByRole("checkbox", { name: "Select question 3" }).check();
   await page.getByRole("button", { name: "Publish selected (1)" }).click();
   await expect(headings(page)).toHaveText(["1. Q1", "4. Q4"]);

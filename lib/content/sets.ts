@@ -31,15 +31,20 @@ export async function findEditableSet({ db, isAdmin }: HostContext, rawId: unkno
   throw new ApiError(404, "Set not found.");
 }
 
-export async function createSet(host: HostContext, body: JsonBody, origin: QuestionSet["origin"] = "manual"): Promise<QuestionSet> {
+/** Checks the name, topic and general flag of a set about to be created, and picks the client to create it with. */
+export async function checkNewSet(host: HostContext, body: JsonBody) {
   const general = body.general === true;
   if (general && !host.isAdmin) throw new ApiError(403, "Only an admin can create general sets.");
   const name = cleanName(body.name, SET_NAME_MAX, "Set name");
   const topic = await findTopic(host, body.topicId);
   if (general && !topic.general) throw new ApiError(400, NEEDS_GENERAL_TOPIC, "topicId");
-  const client = general ? createAdminClient() : host.db;
+  return { name, topicId: topic.id, general, client: general ? createAdminClient() : host.db };
+}
+
+export async function createSet(host: HostContext, body: JsonBody): Promise<QuestionSet> {
+  const { name, topicId, general, client } = await checkNewSet(host, body);
   const { data, error } = await client.from("question_sets")
-    .insert({ name, topic_id: topic.id, owner_id: host.user.id, is_general: general, origin }).select(COLUMNS).single<Row>();
+    .insert({ name, topic_id: topicId, owner_id: host.user.id, is_general: general, origin: "manual" }).select(COLUMNS).single<Row>();
   if (error) throw error;
   return toSet(data);
 }
