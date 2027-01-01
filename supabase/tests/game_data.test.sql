@@ -1,5 +1,5 @@
 begin;
-select plan(8);
+select plan(10);
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a1', 'a@test.dev');
 insert into public.topics (id, name, icon, owner_id) select '00000000-0000-0000-0000-000000000101', 'Pgtap', icon, '00000000-0000-0000-0000-0000000000a1' from (values ('atom')) v(icon);
 insert into public.question_sets (id, topic_id, owner_id, name, is_general, origin) values
@@ -19,10 +19,17 @@ select '00000000-0000-0000-0000-000000000301', '00000000-0000-0000-0000-00000000
 
 create temp table d as select public.game_data('K7Q2PX') as j;
 select is((select j -> 'topic' ->> 'name' from d), 'Pgtap', 'topic');
-select is((select j -> 'sets' from d), '[{"id": "00000000-0000-0000-0000-000000000201", "name": "Notes", "published": 1}]'::jsonb, 'ticked sets that still exist, published questions only');
+select is((select j -> 'sets' from d), '[]'::jsonb, 'no sets outside the lobby');
 select is((select jsonb_path_query_array(j, '$.players[*].nickname') from d), '["Ann", "Ben"]'::jsonb, 'players in join order');
 select is((select j -> 'question' ->> 'text' from d), 'G1', 'only the current question');
 select is((select jsonb_path_query_array(j, '$.answers[*].points') from d), '[901]'::jsonb, 'only answers to the current question');
+update public.games set status = 'lobby';
+insert into public.question_sets (id, topic_id, owner_id, name, is_general, origin) values
+  ('00000000-0000-0000-0000-000000000202', '00000000-0000-0000-0000-000000000101', '00000000-0000-0000-0000-0000000000a1', 'Other', false, 'manual');
+select is(public.game_data('K7Q2PX') -> 'sets', '[
+  {"id": "00000000-0000-0000-0000-000000000201", "name": "Notes", "published": 1, "drafts": 1, "ticked": true},
+  {"id": "00000000-0000-0000-0000-000000000202", "name": "Other", "published": 0, "drafts": 0, "ticked": false}]'::jsonb, 'usable sets that still exist, in the lobby');
+select ok(public.game_data('K7Q2PX') -> 'topics' @> '[{"name": "Pgtap"}]', 'topics the host can pick');
 delete from public.topics where id = '00000000-0000-0000-0000-000000000101';
 select is((select public.game_data('K7Q2PX') -> 'sets'), '[]'::jsonb, 'works after the topic is deleted');
 select is(public.game_data('222222'), null, 'unknown code');

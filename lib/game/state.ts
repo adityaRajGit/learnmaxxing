@@ -1,3 +1,6 @@
+type Topic = { id: string; name: string; icon: string };
+type LobbySet = { id: string; name: string; published: number; drafts: number; ticked: boolean };
+
 /** What the database returns for a game. Contains the correct answer: never send it to a browser. */
 export type GameData = {
   server_now: string;
@@ -8,8 +11,10 @@ export type GameData = {
   time_per_question_sec: number;
   current_index: number | null;
   phase_deadline: string | null;
-  topic: { name: string; icon: string } | null;
-  sets: { id: string; name: string; published: number }[];
+  topic: Topic | null;
+  /** Lobby only: everything the host could pick, including sets they left unticked. */
+  sets: LobbySet[];
+  topics: Topic[];
   players: {
     id: string; user_id: string | null; nickname: string; avatar: string; joined_at_index: number;
     score: number; correct_count: number; total_response_ms: number;
@@ -29,7 +34,8 @@ export type Standing = {
 /** The same for every player, and safe to broadcast in any phase. */
 export type PublicState = Pick<GameData, "server_now" | "code" | "status" | "question_count" | "time_per_question_sec" | "current_index" | "phase_deadline"> & {
   players: { id: string; nickname: string; avatar: string; is_host: boolean }[];
-  settings?: Pick<GameData, "topic" | "sets">;
+  /** `pool` is how many questions the ticked sets have to pick from. */
+  settings?: { topic: Topic | null; sets: Pick<LobbySet, "id" | "name" | "published">[]; pool: number; drafts: number };
   question?: { index: number; text: string; options: string[] };
   answered?: string[];
   reveal?: { correct_index: number; explanation: string | null; picks: number[] };
@@ -37,6 +43,8 @@ export type PublicState = Pick<GameData, "server_now" | "code" | "status" | "que
 };
 
 export type PlayerState = PublicState & {
+  /** What the host can pick from. Host only, in the lobby. */
+  lobby_options?: Pick<GameData, "topics" | "sets">;
   you: { id: string; is_host: boolean; joined_at_index: number; answer: { choice_index: number; is_correct?: boolean; points?: number } | null };
 };
 
@@ -86,7 +94,15 @@ export function publicState(data: GameData): PublicState {
       id: p.id, nickname: p.nickname, avatar: p.avatar, is_host: p.user_id !== null && p.user_id === data.host_id,
     })),
   };
-  if (status === "lobby") state.settings = { topic: data.topic, sets: data.sets };
+  if (status === "lobby") {
+    const ticked = data.sets.filter((s) => s.ticked);
+    const pool = ticked.reduce((n, s) => n + s.published, 0);
+    state.settings = {
+      topic: data.topic, pool, drafts: ticked.reduce((n, s) => n + s.drafts, 0),
+      sets: ticked.map(({ id, name, published }) => ({ id, name, published })),
+    };
+    state.question_count = Math.min(data.question_count, pool); // questions may have been deleted since the host chose
+  }
   if (status === "question" || status === "reveal" || status === "finished") state.standings = standings(data);
   if (question && (status === "question" || status === "reveal")) {
     state.question = { index: question.index, text: question.text, options: question.options };
@@ -109,5 +125,10 @@ export function playerState(data: GameData, userId: string): PlayerState | null 
   let answer: PlayerState["you"]["answer"] = null;
   if (mine && data.status === "question") answer = { choice_index: mine.choice_index };
   if (mine && data.status === "reveal") answer = { choice_index: mine.choice_index, is_correct: mine.is_correct, points: mine.points };
-  return { ...publicState(data), you: { id: me.id, is_host: me.user_id === data.host_id, joined_at_index: me.joined_at_index, answer } };
+  const isHost = me.user_id === data.host_id;
+  return {
+    ...publicState(data),
+    ...(isHost && data.status === "lobby" && { lobby_options: { topics: data.topics, sets: data.sets } }),
+    you: { id: me.id, is_host: isHost, joined_at_index: me.joined_at_index, answer },
+  };
 }

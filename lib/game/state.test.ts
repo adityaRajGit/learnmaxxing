@@ -3,11 +3,15 @@ import { playerState, publicState, type GameData } from "./state";
 const player = (id: string, score: number, ms: number, more = {}) =>
   ({ id, user_id: `user-${id}`, nickname: id, avatar: "1-1-1", joined_at_index: 0, score, correct_count: 1, total_response_ms: ms, ...more });
 
+const optics = { id: "t1", name: "Optics", icon: "atom" };
+
 // Before this question: Ann 900, Ben 800, Cat 800 (slower). Ben was right (+700), Ann was wrong, Cat hasn't answered.
 const data = (more: Partial<GameData> = {}): GameData => ({
   server_now: "2027-01-01T00:00:00Z", code: "K7Q2PX", host_id: "user-Ann", status: "question", question_count: 3,
   time_per_question_sec: 20, current_index: 1, phase_deadline: "2027-01-01T00:00:10Z",
-  topic: { name: "Optics", icon: "atom" }, sets: [{ id: "s1", name: "Lenses", published: 3 }],
+  topic: optics, topics: [optics], sets: [
+    { id: "s1", name: "Lenses", published: 3, drafts: 2, ticked: true }, { id: "s2", name: "Private notes", published: 9, drafts: 1, ticked: false },
+  ],
   players: [player("Ann", 900, 4000), player("Ben", 1500, 8000), player("Cat", 800, 9000)],
   question: { index: 1, text: "Which lens?", options: ["a", "b", "c", "d"], correct_index: 2, explanation: "SECRET because" },
   answers: [
@@ -41,7 +45,7 @@ test("the question only appears once its phase starts", () => {
     const json = JSON.stringify(playerState(data({ status }), "user-Ann"));
     for (const secret of ["Which lens", "correct", "SECRET", "standings", "answered"]) expect(json).not.toContain(secret);
   }
-  expect(publicState(data({ status: "lobby" })).settings).toEqual({ topic: { name: "Optics", icon: "atom" }, sets: [{ id: "s1", name: "Lenses", published: 3 }] });
+  expect(publicState(data({ status: "lobby" })).settings).toEqual({ topic: optics, sets: [{ id: "s1", name: "Lenses", published: 3 }], pool: 3, drafts: 2 });
   expect(publicState(data({ status: "starting" })).settings).toBeUndefined();
 });
 test("the reveal shows the answer, picks, own result and rank changes", () => {
@@ -72,4 +76,15 @@ test("outsiders get nothing, and a deleted host isn't matched to deleted players
   expect(playerState(data(), "user-Zed")).toBeNull();
   const orphaned = publicState(data({ host_id: null, players: [player("Ann", 0, 0, { user_id: null })] }));
   expect(orphaned.players[0].is_host).toBe(false);
+});
+test("only the host sees the sets they left unticked, and only in the lobby", () => {
+  const lobby = data({ status: "lobby" });
+  expect(playerState(lobby, "user-Ann")!.lobby_options).toEqual({ topics: [optics], sets: lobby.sets });
+  expect(JSON.stringify(playerState(lobby, "user-Ben"))).not.toMatch(/Private notes|lobby_options/);
+  expect(playerState(data(), "user-Ann")!.lobby_options).toBeUndefined();
+});
+test("the question count shrinks with the pool, in the lobby only", () => {
+  expect(publicState(data({ status: "lobby", question_count: 10 })).question_count).toBe(3);
+  expect(publicState(data({ status: "lobby", sets: [] })).question_count).toBe(0);
+  expect(publicState(data({ status: "starting", question_count: 10, sets: [] })).question_count).toBe(10);
 });
