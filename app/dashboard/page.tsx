@@ -3,11 +3,13 @@ import { Plus, UploadSimple } from "@phosphor-icons/react/dist/ssr";
 import { HostHeader } from "@/components/HostHeader";
 import { pageHost } from "@/lib/api/host-route";
 import { getDashboard } from "@/lib/content/dashboard";
+import { getRecentGames } from "@/lib/game/recent";
+import { RecentGames } from "./RecentGames";
 import { TopicCard } from "./TopicCard";
 
 export default async function Dashboard() {
   const host = await pageHost();
-  const topics = await getDashboard(host);
+  const [topics, games] = await Promise.all([getDashboard(host), getRecentGames(host.user.id)]);
   const hasOwnSets = topics.some((t) => t.sets.some((s) => !s.general));
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-6">
@@ -30,6 +32,7 @@ export default async function Dashboard() {
         </section>
       )}
       {topics.map((topic) => <TopicCard key={topic.id} topic={topic} isAdmin={host.isAdmin} />)}
+      <RecentGames games={games} />
     </main>
   );
 }
