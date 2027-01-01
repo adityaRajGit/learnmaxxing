@@ -13,9 +13,11 @@ export type GameView = {
   online: string[] | null;
   nextCode: string | null;
   error: string | null;
+  /** The caller isn't a player any more, for example because the host removed them. */
+  gone: boolean;
 };
 
-export const EMPTY_VIEW: GameView = { state: null, clock: null, online: null, nextCode: null, error: null };
+export const EMPTY_VIEW: GameView = { state: null, clock: null, online: null, nextCode: null, error: null, gone: false };
 
 const POLL_MS = 2000;
 const MIN_GAP_MS = 250;
@@ -24,14 +26,20 @@ const FETCH_TIMEOUT_MS = 5000;
 // Joining a channel again while it is still being left would return the old, closing one.
 let leaving: Promise<unknown> = Promise.resolve();
 
-/** Keeps a game up to date in this browser. Returns a function that stops it. */
-export function followGame(code: string, playerId: string, onChange: (view: GameView) => void): () => void {
+export type Follower = {
+  /** Fetches the state now. Resolves when everything asked for so far has arrived. */
+  refresh: () => Promise<void>;
+  stop: () => void;
+};
+
+/** Keeps a game up to date in this browser. */
+export function followGame(code: string, playerId: string, onChange: (view: GameView) => void): Follower {
   const supabase = createClient();
   let view = EMPTY_VIEW;
   let channel: RealtimeChannel | null = null;
   let stopped = false;
   let connected = false;
-  let fetching = false;
+  let fetching: Promise<void> | null = null;
   let again = false;
   let lastFetch = -Infinity;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -47,18 +55,21 @@ export function followGame(code: string, playerId: string, onChange: (view: Game
     const sent = Date.now();
     const res = await callApi<PlayerState>("GET", `/api/games/${code}/state`, undefined, AbortSignal.timeout(FETCH_TIMEOUT_MS));
     if (res.error !== undefined) {
-      update({ error: res.error });
-      return ![401, 403, 404].includes(res.status ?? 0);
+      const gone = [401, 403, 404].includes(res.status ?? 0);
+      update({ error: res.error, gone });
+      return !gone;
     }
-    update({ state: res.data, clock: pickClock(view.clock, readClock(res.data.server_now, sent, Date.now())), error: null });
+    update({ state: res.data, clock: pickClock(view.clock, readClock(res.data.server_now, sent, Date.now())), error: null, gone: false });
     return !connected;
   }
 
   // One at a time, so an older answer can never replace a newer one.
-  async function refresh() {
+  function refresh(): Promise<void> {
     again = true;
-    if (fetching) return;
-    fetching = true;
+    return fetching ??= fetchAll();
+  }
+
+  async function fetchAll() {
     clearTimeout(timer);
     let retry = false;
     while (again && !stopped) {
@@ -68,7 +79,7 @@ export function followGame(code: string, playerId: string, onChange: (view: Game
       lastFetch = performance.now();
       retry = await fetchOnce();
     }
-    fetching = false;
+    fetching = null;
     if (retry && !stopped) timer = setTimeout(refresh, POLL_MS);
   }
 
@@ -110,10 +121,13 @@ export function followGame(code: string, playerId: string, onChange: (view: Game
   void refresh();
   void leaving.then(subscribe);
 
-  return () => {
-    stopped = true;
-    clearTimeout(timer);
-    document.removeEventListener("visibilitychange", onVisible);
-    if (channel) leaving = supabase.removeChannel(channel).catch(() => {});
+  return {
+    refresh,
+    stop() {
+      stopped = true;
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      if (channel) leaving = supabase.removeChannel(channel).catch(() => {});
+    },
   };
 }

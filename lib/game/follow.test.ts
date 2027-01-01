@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { followGame, type GameView } from "./follow";
+import { followGame, type Follower, type GameView } from "./follow";
 
 type Handler = (message: { payload?: unknown }) => void;
 const mocks = vi.hoisted(() => ({ callApi: vi.fn(), createClient: vi.fn() }));
@@ -9,7 +9,7 @@ vi.mock("@/lib/supabase/client", () => ({ createClient: mocks.createClient }));
 let handlers: Record<string, Handler>;
 let status: (status: string) => void;
 let view: GameView;
-let stop: () => void;
+let game: Follower;
 const channel = {
   on(_type: string, { event }: { event: string }, handler: Handler) { handlers[event] = handler; return channel; },
   subscribe(callback: typeof status) { status = callback; return channel; },
@@ -27,10 +27,10 @@ beforeEach(async () => {
   handlers = {};
   mocks.callApi.mockReset().mockResolvedValue({ data: question });
   mocks.createClient.mockReturnValue({ channel: () => channel, removeChannel });
-  stop = followGame("K7Q2PX", "p1", (v) => { view = v; });
+  game = followGame("K7Q2PX", "p1", (v) => { view = v; });
   await wait(0);
 });
-afterEach(() => { stop(); vi.useRealTimers(); });
+afterEach(() => { game.stop(); vi.useRealTimers(); });
 
 async function connect() {
   status("SUBSCRIBED");
@@ -107,6 +107,21 @@ test("a failed fetch keeps the last state and retries, except when a retry can't
   mocks.callApi.mockClear().mockResolvedValue({ error: "Join this game first.", status: 403 });
   await wait(10_000);
   expect(fetches()).toBe(1);
+  expect(view.gone).toBe(true);
+});
+
+test("refresh resolves once a fetch that started after the call has arrived", async () => {
+  await connect();
+  let finish: (result: unknown) => void = () => {};
+  mocks.callApi.mockReturnValueOnce(new Promise((r) => { finish = r; })).mockResolvedValueOnce({ data: { ...question, current_index: 3 } });
+  await wait(300);
+  void game.refresh();
+  await wait(0);
+  let index: number | null | undefined;
+  void game.refresh().then(() => { index = view.state?.current_index; });
+  finish({ data: question });
+  await wait(300);
+  expect(index).toBe(3);
 });
 
 test("fetches when the tab becomes visible, and nothing after it stops", async () => {
@@ -115,7 +130,7 @@ test("fetches when the tab becomes visible, and nothing after it stops", async (
   document.dispatchEvent(new Event("visibilitychange"));
   await wait(0);
   expect(fetches()).toBe(1);
-  stop();
+  game.stop();
   document.dispatchEvent(new Event("visibilitychange"));
   status("CHANNEL_ERROR");
   await wait(5000);

@@ -1,12 +1,11 @@
 import { test, expect, type Browser, type Page, type WebSocketRoute } from "@playwright/test";
-import { admin, apiFor, hostSession, newGame } from "./helpers";
+import { admin, apiFor, hostSession, newGame, playerRow as row } from "./helpers";
 
 type Game = Awaited<ReturnType<typeof newGame>>;
 
 const update = async (game: Game, row: object) => expect((await admin.from("games").update(row).eq("id", game.id)).error).toBeNull();
 const signal = (game: Game, event: string, payload: object) => admin.channel(`game:${game.code}`).httpSend(event, payload);
 const inSeconds = (s: number) => new Date(Date.now() + s * 1000).toISOString();
-const row = (page: Page, name: string) => page.getByRole("list", { name: "Players" }).getByRole("listitem").filter({ hasText: name });
 
 /** Opens the game as a new player. `prepare` runs before the page loads. */
 async function play(browser: Browser, game: Game, nickname: string, prepare?: (page: Page) => Promise<unknown>): Promise<Page> {
