@@ -93,10 +93,12 @@ test("Start is disabled when there is nothing to play, and a refused change is u
   const { api, optics, hostPage } = await setup(browser);
   const start = hostPage.getByRole("button", { name: "Start game" });
   await expect(start).toBeEnabled();
-  // Deleted from another tab, so this page doesn't know yet.
+  // Deleted from another tab, so this page doesn't know yet. Until realtime is connected it also asks every 2 s, which would tell it.
+  await hostPage.route("**/state", (route) => route.abort());
   await api("DELETE", `/api/sets/${optics.sets[1]}`);
   await hostPage.getByRole("checkbox", { name: "Lenses (3)" }).click();
   await expect(hostPage.getByText("Set not found.")).toBeVisible();
+  await hostPage.unroute("**/state");
   await expect(hostPage.getByRole("checkbox", { name: "Lenses (3)" })).toBeChecked();
   await expect(hostPage.getByRole("checkbox", { name: "Mirrors (2)" })).toHaveCount(0);
 
