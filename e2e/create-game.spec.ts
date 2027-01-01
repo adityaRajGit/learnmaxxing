@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { admin, apiFor, guestSession, hostSession, newEmail } from "./helpers";
+import { admin, apiFor, guestSession, hostSession, newEmail, playerRow } from "./helpers";
 
 const question = { text: "Q?", options: ["a", "b", "c", "d"], correctIndex: 0 };
 
@@ -17,7 +17,7 @@ test("Start game on a topic opens a new game with the host in it", async ({ page
   await page.goto("/dashboard");
   await page.getByRole("button", { name: "Start game: Optics" }).click();
   await expect(page).toHaveURL(/\/play\/[A-HJKMNP-Z2-9]{6}$/);
-  await expect(page.getByText(`You're in, ${email.split("@")[0]}.`)).toBeVisible();
+  await expect(playerRow(page, `${email.split("@")[0]} (host, you)`)).toBeVisible();
 
   const code = page.url().slice(-6);
   const { data } = await admin.from("games").select("status, question_count, time_per_question_sec, set_ids, topic_id, game_players(nickname)").eq("code", code).single();

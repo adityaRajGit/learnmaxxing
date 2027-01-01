@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { admin, hostSession, newEmail, newGame } from "./helpers";
+import { admin, hostSession, newEmail, newGame, playerRow } from "./helpers";
 
 const players = async (gameId: string) =>
   (await admin.from("game_players").select("user_id, nickname, avatar").eq("game_id", gameId).order("joined_at")).data!;
@@ -12,7 +12,7 @@ test("a guest joins from the home page, comes back, and has everything filled in
   await expect(page.getByText("Sharing a device? Use a private window.")).toBeVisible();
   await page.getByLabel("Nickname").fill("Riya");
   await page.getByRole("button", { name: "Join game" }).click();
-  await expect(page.getByText("You're in, Riya.")).toBeVisible();
+  await expect(playerRow(page, "Riya (you)")).toBeVisible();
 
   const [, riya] = await players(first.id);
   expect(riya.nickname).toBe("Riya");
@@ -20,13 +20,13 @@ test("a guest joins from the home page, comes back, and has everything filled in
   expect(user!.is_anonymous).toBe(true);
 
   await page.reload();
-  await expect(page.getByText("You're in, Riya.")).toBeVisible();
+  await expect(playerRow(page, "Riya (you)")).toBeVisible();
   await expect(page.getByLabel("Nickname")).toHaveCount(0);
 
   await page.goto(`/play/${second.code}`);
   await expect(page.getByLabel("Nickname")).toHaveValue("Riya");
   await page.getByRole("button", { name: "Join game" }).click();
-  await expect(page.getByText("You're in, Riya.")).toBeVisible();
+  await expect(playerRow(page, "Riya (you)")).toBeVisible();
   expect((await players(second.id))[1]).toEqual(riya); // the same guest with the same character
 });
 
@@ -45,7 +45,7 @@ test("a signed-in host keeps their account, and a taken name can be changed", as
   await expect(page.getByRole("radio", { name: "Hat: crown" })).toBeChecked();
   await page.getByLabel("Nickname").fill("Sam 2");
   await page.getByRole("button", { name: "Join game" }).click();
-  await expect(page.getByText("You're in, Sam 2.")).toBeVisible();
+  await expect(playerRow(page, "Sam 2 (you)")).toBeVisible();
   const { data: { user } } = await host.db.auth.getUser();
   const me = (await players(game.id)).find((p) => p.nickname === "Sam 2")!;
   expect(me.user_id).toBe(user!.id);
@@ -61,7 +61,7 @@ test("guest sign-in that fails can be tried again", async ({ page }) => {
   await expect(page.getByText("Could not connect. Try again.")).toBeVisible();
   await page.unroute("**/auth/v1/signup*");
   await page.getByRole("button", { name: "Join game" }).click();
-  await expect(page.getByText("You're in, Riya.")).toBeVisible();
+  await expect(playerRow(page, "Riya (you)")).toBeVisible();
 });
 
 test("a game on its last reveal is closed to new players", async ({ page }) => {
@@ -79,6 +79,6 @@ test("the join screen fits a 360 px phone", async ({ page }) => {
   await page.getByLabel("Nickname").fill("W".repeat(20));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await page.getByRole("button", { name: "Join game" }).click();
-  await expect(page.getByText(/You're in, W+/)).toBeVisible();
+  await expect(playerRow(page, /W+ \(you\)/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });

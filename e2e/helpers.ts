@@ -103,3 +103,7 @@ export async function newGame() {
   const { data } = await admin.from("games").select("id").eq("code", code).single();
   return { code, id: data!.id as string, host: api, join: `/api/games/${code}/join` };
 }
+
+/** A player's row in the list on the game screen. */
+export const playerRow = (page: Page, name: string | RegExp) =>
+  page.getByRole("list", { name: "Players" }).getByRole("listitem").filter({ hasText: name });
