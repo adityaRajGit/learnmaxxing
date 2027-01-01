@@ -13,10 +13,25 @@ export type Player = { id: string; nickname: string; avatar: string; joined_at_i
 export async function findGame(rawCode: string): Promise<Game | null> {
   const code = normalizeGameCode(rawCode);
   if (!isValidGameCode(code)) return null;
-  const { data, error } = await createAdminClient().from("games")
-    .select("id, code, host_id, question_count, status, current_index").eq("code", code).maybeSingle<Game>();
+  const db = createAdminClient();
+  const read = async () => {
+    const { data, error } = await db.from("games")
+      .select("id, code, host_id, question_count, status, current_index, last_activity_at").eq("code", code)
+      .maybeSingle<Game & { last_activity_at: string }>();
+    if (error) throw error;
+    return data;
+  };
+  const game = await read();
+  const idle = game && !["lobby", "finished"].includes(game.status) && Date.now() - Date.parse(game.last_activity_at) > 60 * 60_000;
+  if (!idle) return game;
+  await closeAbandonedGame(code);
+  return read();
+}
+
+/** Finishes a started game that had no phase change for an hour. The database checks that again with its own clock. */
+export async function closeAbandonedGame(code: string): Promise<void> {
+  const { error } = await createAdminClient().rpc("close_abandoned_game", { p_code: code });
   if (error) throw error;
-  return data;
 }
 
 export async function findPlayer(gameId: string, userId: string): Promise<Player | null> {

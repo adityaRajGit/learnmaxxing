@@ -137,3 +137,29 @@ test("fetches when the tab becomes visible, and nothing after it stops", async (
   expect(fetches()).toBe(1);
   expect(removeChannel).toHaveBeenCalled();
 });
+
+test("asks to advance after the deadline and grace, then every 2 seconds until the phase changes", async () => {
+  await connect();
+  const advances = () => mocks.callApi.mock.calls.filter(([method]) => method === "POST");
+  const timed = (index: number, ms: number) => {
+    const phase_deadline = new Date(Date.now() + ms).toISOString();
+    mocks.callApi.mockImplementation(async (method) => ({
+      data: method === "POST" ? { advanced: false } : { ...question, server_now: new Date().toISOString(), current_index: index, phase_deadline },
+    }));
+  };
+  timed(2, 3000);
+  void game.refresh();
+  await wait(3500);
+  expect(advances()).toHaveLength(0);
+  await wait(200);
+  expect(advances()).toEqual([["POST", "/api/games/K7Q2PX/advance", { status: "question", index: 2 }, expect.anything()]]);
+  status("CHANNEL_ERROR"); // polling must not push the retry back
+  await wait(4100);
+  expect(advances()).toHaveLength(3);
+  timed(3, 60_000);
+  await wait(10_000);
+  expect(advances().length).toBeLessThanOrEqual(4);
+  const before = advances().length;
+  await wait(20_000);
+  expect(advances()).toHaveLength(before);
+});

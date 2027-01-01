@@ -81,7 +81,7 @@ The lobby warns before Start if the ticked sets contain drafts: "2 drafts won't 
 `POST /api/games/[code]/advance`, callable by any player in the game when their countdown hits 0.
 
 A **guarded, atomic transition** changes state only if the game is still in the phase the caller saw **and** its end time has passed:
-`UPDATE games SET … WHERE id = $1 AND status = $seen_status AND current_index IS NOT DISTINCT FROM $seen_index AND phase_deadline + $grace <= now()`. Zero rows → no-op; return the current state. This is early-call-safe and idempotent.
+`UPDATE games SET … WHERE id = $1 AND status = $seen_status AND current_index IS NOT DISTINCT FROM $seen_index AND phase_deadline + $grace <= now()`. Zero rows → no-op (`advanced: false`); the client then fetches the snapshot. This is early-call-safe and idempotent.
 
 `$grace` = **500 ms for `question → reveal`** (so answers sent just before 0 still land inside the answer grace) and 0 for every other transition. The early-end transition (everyone answered) skips the deadline check.
 
@@ -91,7 +91,7 @@ Transitions: `starting → question(0)`; `question(i) → reveal(i)`; `reveal(i)
 
 **Host controls:** Start; **End game** in any phase → `finished` (answers already given count). No pause, skip, or mid-game removal.
 
-**Abandonment:** no transition for 60 min → treated as `finished` on next access (lazy check).
+**Abandonment:** a started game with no transition for 60 min → treated as `finished` on next access (lazy check).
 
 ## Answering
 
@@ -161,7 +161,7 @@ No new leak: every answer was already shown at its reveal.
 
 ### Countdown sync
 
-`offset = server_now − Date.now()` at the middle of the request, kept from the fastest request ([details](features/15-realtime.md#countdown-sync)). The client renders `deadline − (Date.now() + offset)` and recomputes when the tab becomes visible. It calls `advance` at 0 (**at +600 ms during a question**, to clear the grace). If nothing changes within 2 s it retries (max 3), then refetches.
+`offset = server_now − Date.now()` at the middle of the request, kept from the fastest request ([details](features/15-realtime.md#countdown-sync)). The client renders `deadline − (Date.now() + offset)` and recomputes when the tab becomes visible. It calls `advance` at 0 (**at +600 ms during a question**, to clear the grace). Then it refetches, and retries every 2 s while nothing has changed.
 
 ## Input and accessibility
 

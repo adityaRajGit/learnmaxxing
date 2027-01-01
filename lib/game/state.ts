@@ -7,6 +7,8 @@ export type GameData = {
   code: string;
   host_id: string | null;
   status: "lobby" | "starting" | "question" | "reveal" | "finished";
+  /** Started, but no phase change for an hour: about to be closed. */
+  abandoned: boolean;
   question_count: number;
   time_per_question_sec: number;
   current_index: number | null;
