@@ -8,7 +8,7 @@ const optics = { id: "t1", name: "Optics", icon: "atom" };
 // Before this question: Ann 900, Ben 800, Cat 800 (slower). Ben was right (+700), Ann was wrong, Cat hasn't answered.
 const data = (more: Partial<GameData> = {}): GameData => ({
   server_now: "2027-01-01T00:00:00Z", code: "K7Q2PX", host_id: "user-Ann", status: "question", abandoned: false, question_count: 3,
-  time_per_question_sec: 20, current_index: 1, phase_deadline: "2027-01-01T00:00:10Z",
+  time_per_question_sec: 20, current_index: 1, phase_deadline: "2027-01-01T00:00:10Z", next_code: null,
   topic: optics, topics: [optics], sets: [
     { id: "s1", name: "Lenses", published: 3, drafts: 2, ticked: true }, { id: "s2", name: "Private notes", published: 9, drafts: 1, ticked: false },
   ],
@@ -71,6 +71,10 @@ test("final standings count only questions a player could answer", () => {
     { player_id: "Cat", answerable: 0 },
   ]);
   expect(publicState(data({ status: "finished", current_index: null, question: null, answers: [] })).standings![0].answerable).toBe(0);
+});
+test("a finished game points to the next one", () => {
+  expect(publicState(data({ status: "finished", next_code: "ABCDEF" })).next_code).toBe("ABCDEF");
+  expect(publicState(data({ status: "reveal", next_code: "ABCDEF" }))).not.toHaveProperty("next_code");
 });
 test("outsiders get nothing, and a deleted host isn't matched to deleted players", () => {
   expect(playerState(data(), "user-Zed")).toBeNull();

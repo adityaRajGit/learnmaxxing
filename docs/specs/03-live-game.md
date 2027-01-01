@@ -118,7 +118,7 @@ Ceiling: response time is measured at the server, so a slow connection loses a l
 | starting | question_count, time each, deadline |
 | question | index, text, 4 options, deadline, answered count/total + who answered, standings as of the last reveal, own locked answer |
 | reveal | correct_index, explanation, pick count per option, own result (correct?, points), updated standings with rank change |
-| finished | final standings + review data |
+| finished | final standings, and the next game's code once the host plays again. The review has its own request |
 
 **Never sent before reveal:** `correct_index`, anyone's correctness or points for the current question, future questions.
 
@@ -131,7 +131,7 @@ Sort: `score` desc → `total_response_ms` asc → `joined_at` asc. Players tied
 - Every player row everywhere (lobby, who-answered, standings, podium, final table, review) shows the player's **avatar** next to the nickname.
 - **Live standings** (question + reveal phases): rank, avatar, nickname, score, rank change (▲/▼/–), own row highlighted; late joiners appear when they join. On mobile: own rank + top 3, expandable.
 - **Final ranking:** podium (top 3) + full table: rank, nickname, score, correct (`x / questions answerable`), average response time on correct answers. Host: **Play again**, **Back to dashboard**.
-- **Play again:** new game with a new code and the same settings, host in its lobby. The old channel gets `next_game { code }`. Players on the final screen see **Join next game** (normal join flow, nickname pre-filled).
+- **Play again:** new game with a new code and the same settings, host in its lobby. Players on the old final screen see **Join next game** (normal join flow, nickname pre-filled). Its code comes from the snapshot ([details](features/22-final-ranking.md#join-next-game)).
 
 ## Review (after the final ranking)
 
@@ -153,9 +153,8 @@ No new leak: every answer was already shown at its reveal.
 - Channel `game:{code}` (Broadcast + Presence).
 - **Presence:** each client tracks its player id.
 - **Broadcast** (server, after successful writes). Messages only signal, because anyone with the code can also send on the channel. The game itself always comes from the snapshot:
-  - `state`: after phase transitions, joins/leaves, settings changes. Empty payload; clients fetch the snapshot.
+  - `state`: after phase transitions, joins/leaves, settings changes, and Play again. Empty payload; clients fetch the snapshot.
   - `answered`: `{ question_index, player_id }`. Clients mark that player without a fetch.
-  - `next_game`: `{ code }`.
 - **Snapshot:** `GET /api/games/[code]/state` returns the caller-specific sanitized snapshot. Called on load, on reconnect, when the tab becomes visible again, and on every `state` message.
 - **Fallback:** while the realtime connection is down, the client fetches the snapshot every 2 s.
 

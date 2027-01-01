@@ -89,7 +89,6 @@ test("a player's fake messages change nothing", async ({ browser }) => {
   await db.channel(`game:${game.code}`).httpSend("state", fake);
   await refetch;
   await db.channel(`game:${game.code}`).httpSend("answered", { question_index: "x", player_id: {} });
-  await db.channel(`game:${game.code}`).httpSend("next_game", { code: 7 });
   await ana.waitForTimeout(700);
   await expect(ana.getByRole("timer")).toHaveCount(0);
   await expect(ana.getByRole("list", { name: "Players" }).getByRole("listitem")).toHaveCount(2);

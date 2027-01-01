@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import { useGame } from "@/lib/game/use-game";
 import Countdown from "./Countdown";
 import EndGame from "./EndGame";
+import FinalScreen from "./FinalScreen";
 import Framed from "./Framed";
 import Lobby from "./Lobby";
-import PlayerList from "./PlayerList";
 import QuestionScreen from "./QuestionScreen";
 import RevealScreen, { revealSummary } from "./RevealScreen";
 
@@ -39,16 +39,11 @@ export default function GameScreen({ code, playerId }: { code: string; playerId:
       {state.status === "question" && state.question && <QuestionScreen key={state.question.index} state={state} clock={clock} refresh={refresh} />}
       {state.status === "reveal" && state.question && state.reveal && <RevealScreen key={state.question.index} state={state} clock={clock} />}
       {/* Always present, because screen readers only announce changes to text that is already there. */}
-      <p role="status" className="sr-only">{state.status === "reveal" && revealSummary(state)}</p>
-      {/* Issue #22 replaces this with the final ranking. */}
-      {state.status === "finished" && (
-        <Framed code={code}>
-          <div className="flex flex-col gap-4">
-            <h2 className="text-2xl font-black">Game over</h2>
-            <PlayerList state={state} online={online} />
-          </div>
-        </Framed>
-      )}
+      <p role="status" className="sr-only">
+        {state.status === "reveal" && revealSummary(state)}
+        {state.next_code && !state.you.is_host && "The host is playing again. You can join the next game."}
+      </p>
+      {state.status === "finished" && <FinalScreen state={state} />}
       {playing && <p className="text-sm">Game code <span className="font-black tracking-widest">{code}</span></p>}
       {state.you.is_host && state.status !== "finished" && <EndGame code={code} refresh={refresh} />}
       <p role="status" className="text-sm empty:hidden">{error}</p>

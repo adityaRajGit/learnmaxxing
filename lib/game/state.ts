@@ -13,6 +13,8 @@ export type GameData = {
   time_per_question_sec: number;
   current_index: number | null;
   phase_deadline: string | null;
+  /** The open game that follows this one, if the host played again. */
+  next_code: string | null;
   topic: Topic | null;
   /** Lobby only: everything the host could pick, including sets they left unticked. */
   sets: LobbySet[];
@@ -42,6 +44,8 @@ export type PublicState = Pick<GameData, "server_now" | "code" | "status" | "que
   answered?: string[];
   reveal?: { correct_index: number; explanation: string | null; picks: number[] };
   standings?: Standing[];
+  /** Finished only. */
+  next_code?: string | null;
 };
 
 export type PlayerState = PublicState & {
@@ -106,6 +110,7 @@ export function publicState(data: GameData): PublicState {
     state.question_count = Math.min(data.question_count, pool); // questions may have been deleted since the host chose
   }
   if (status === "question" || status === "reveal" || status === "finished") state.standings = standings(data);
+  if (status === "finished") state.next_code = data.next_code;
   if (question && (status === "question" || status === "reveal")) {
     state.question = { index: question.index, text: question.text, options: question.options };
   }

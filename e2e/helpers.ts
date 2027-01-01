@@ -95,13 +95,14 @@ export const unique = (name: string) => `${name} ${Math.random().toString(36).sl
 
 /** A lobby on a topic with one question, made by a new host. */
 export async function newGame() {
-  const api = await apiFor(await hostSession());
+  const session = await hostSession();
+  const api = await apiFor(session);
   const { topic } = (await api("POST", "/api/topics", { name: "Optics" })).body;
   const { set } = (await api("POST", "/api/sets", { topicId: topic.id, name: "Lenses" })).body;
   await api("POST", `/api/sets/${set.id}/questions`, { text: "Q?", options: ["a", "b", "c", "d"], correctIndex: 0 });
   const { code } = (await api("POST", "/api/games", { topicId: topic.id })).body as { code: string };
   const { data } = await admin.from("games").select("id").eq("code", code).single();
-  return { code, id: data!.id as string, host: api, join: `/api/games/${code}/join` };
+  return { code, id: data!.id as string, host: api, hostSession: session, join: `/api/games/${code}/join` };
 }
 
 /** A player's row in the list on the game screen. */

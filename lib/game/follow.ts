@@ -2,7 +2,6 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import { callApi } from "@/lib/api/client";
 import { createClient } from "@/lib/supabase/client";
 import { pickClock, readClock, type Clock } from "./clock";
-import { isValidGameCode } from "./code";
 import { gameChannel, type GameMessages } from "./messages";
 import type { PlayerState } from "./state";
 
@@ -11,13 +10,12 @@ export type GameView = {
   clock: Clock | null;
   /** Ids of the players who are online, or null while realtime is down. */
   online: string[] | null;
-  nextCode: string | null;
   error: string | null;
   /** The caller isn't a player any more, for example because the host removed them. */
   gone: boolean;
 };
 
-export const EMPTY_VIEW: GameView = { state: null, clock: null, online: null, nextCode: null, error: null, gone: false };
+export const EMPTY_VIEW: GameView = { state: null, clock: null, online: null, error: null, gone: false };
 
 const POLL_MS = 2000;
 const RETRY_ADVANCE_MS = 2000;
@@ -124,9 +122,6 @@ export function followGame(code: string, playerId: string, onChange: (view: Game
       .on("broadcast", { event: "state" }, () => void refresh())
       // Anyone can send these, so the payload may be anything.
       .on("broadcast", { event: "answered" }, ({ payload }) => onAnswered(payload ?? {}))
-      .on("broadcast", { event: "next_game" }, ({ payload }) => {
-        if (typeof payload?.code === "string" && isValidGameCode(payload.code)) update({ nextCode: payload.code });
-      })
       .on("presence", { event: "sync" }, () => {
         if (connected) update({ online: Object.keys(joined.presenceState()) });
       })

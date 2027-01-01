@@ -85,11 +85,7 @@ test("'answered' marks a known player without a fetch and ignores nonsense", asy
   expect(view.state?.answered).toEqual(["p2"]);
   expect(fetches()).toBe(0);
   handlers.answered({});
-  handlers.next_game({ payload: { code: "<script>" } });
-  handlers.next_game({});
-  expect(view.nextCode).toBeNull();
-  handlers.next_game({ payload: { code: "K7Q2PX" } });
-  expect(view.nextCode).toBe("K7Q2PX");
+  expect(view.state?.answered).toEqual(["p2"]);
 });
 
 test("a failed fetch keeps the last state and retries, except when a retry can't help", async () => {

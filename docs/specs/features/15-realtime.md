@@ -14,12 +14,10 @@ The channel `game:{code}` is public: anyone with the code can read it **and send
 |---|---|---|
 | `state` | `{}` | Fetches the state |
 | `answered` | `{ question_index, player_id }` | Marks that player as answered, without a fetch |
-| `next_game` | `{ code }` | Offers the next game |
 
 - The server sends after a successful write and after its response. A failed send is logged and never fails the request.
 - A fake `state` costs one fetch. Fetches run one at a time and start at least 250 ms apart, so a flood can't pile up.
 - A fake `answered` can show a wrong tick until the next fetch. It can't change a score, the question or the phase.
-- A fake `next_game` can offer a wrong code. Joining still takes a tap. #22 should confirm the code with the server.
 
 Joining is the only write so far that sends one. #16, #18, #19 and #22 use the same function.
 
