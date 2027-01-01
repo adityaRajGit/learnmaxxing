@@ -1,9 +1,10 @@
-import { createClient } from "@supabase/supabase-js";
-import type { Page } from "@playwright/test";
+import { createServerClient } from "@supabase/ssr";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { request, type Page } from "@playwright/test";
 
 process.loadEnvFile(".env.local");
 
-const admin = createClient(
+export const admin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!,
   { auth: { persistSession: false, autoRefreshToken: false } },
@@ -48,3 +49,39 @@ export async function signIn(page: Page, email: string = newEmail()): Promise<st
   await page.waitForURL(/\/dashboard$/);
   return email;
 }
+
+export type Session = { cookies: { name: string; value: string; domain: string; path: string }[]; db: SupabaseClient };
+
+// A signed-in session without the login screens: cookies for the app, `db` for direct anon-key queries.
+async function newSession(start: (db: SupabaseClient) => Promise<{ error: unknown }>): Promise<Session> {
+  const jar = new Map<string, string>();
+  const db = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    cookies: {
+      getAll: () => [...jar].map(([name, value]) => ({ name, value })),
+      setAll: (list) => list.forEach(({ name, value }) => jar.set(name, value)),
+    },
+  });
+  const { error } = await start(db);
+  if (error) throw error;
+  return { db, cookies: [...jar].map(([name, value]) => ({ name, value, domain: "localhost", path: "/" })) };
+}
+
+export async function hostSession(email = newEmail()): Promise<Session> {
+  const { hashedToken } = await getOtp(email);
+  return newSession((db) => db.auth.verifyOtp({ type: "magiclink", token_hash: hashedToken }));
+}
+
+export const guestSession = () => newSession((db) => db.auth.signInAnonymously());
+
+/** JSON calls to the app as that session (or signed out). */
+export async function apiFor(session?: Session) {
+  const cookies = (session?.cookies ?? []).map((c) => ({ ...c, expires: -1, httpOnly: false, secure: false, sameSite: "Lax" as const }));
+  const ctx = await request.newContext({ baseURL: "http://localhost:3000", storageState: { cookies, origins: [] } });
+  return async (method: string, path: string, data?: unknown) => {
+    const res = await ctx.fetch(path, { method, data });
+    const text = await res.text();
+    return { status: res.status(), body: text ? JSON.parse(text) : null };
+  };
+}
+
+export const unique = (name: string) => `${name} ${Math.random().toString(36).slice(2, 8)}`;
