@@ -93,14 +93,14 @@ Headers matched case-insensitively, any order. Unknown columns (including an old
 
 ## Acceptance checks
 
-- A question with 3 options, duplicate options, or correct index 4 is rejected by form, API, and DB.
-- A 30-row CSV with one bad row imports nothing, creates no set, and reports that row.
-- Quoted commas (`"Paris, France"`) survive import.
-- A non-admin can't create a general topic/set, edit a general set, or open a general set's question list (via UI, API, or anon-key queries).
+- [x] A question with 3 options, duplicate options, or correct index 4 is rejected by form, API, and DB.
+- [x] A 30-row CSV with one bad row imports nothing, creates no set, and reports that row.
+- [x] Quoted commas (`"Paris, France"`) survive import.
+- [x] A non-admin can't create a general topic/set, edit a general set, or open a general set's question list (via UI, API, or anon-key queries).
   - Accepted: **playing** reveals the answers of the questions played, by design (at each reveal and in the review). A user who plays a general set many times can collect its answers. This protects only against looking up answers *during* a game.
-- Host A can't read or edit Host B's private topics, sets, or questions.
-- An anonymous session can't open `/dashboard` or call any host API.
-- Creating private topic "chemistry" when general "Chemistry" exists is refused.
+- [x] Host A can't read or edit Host B's private topics, sets, or questions.
+- [x] An anonymous session can't open `/dashboard` or call any host API.
+- [x] Creating private topic "chemistry" when general "Chemistry" exists is refused.
 
 ## Left to the builder
 

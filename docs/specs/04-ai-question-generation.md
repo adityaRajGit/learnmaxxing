@@ -139,18 +139,20 @@ Fewer valid than requested → keep the valid ones: "8 of 10 questions passed ch
 
 ## Acceptance checks
 
-- A 10-page PDF, "10 questions, medium", gives ~10 drafts in a new named set under the chosen topic in under ~60 s, each with a source quote found in the PDF.
-- DOCX and TXT of the same content both work; a `.pptx` or `.exe` (even renamed `.pdf`) is rejected with a clear message.
-- A 300-page PDF is rejected before any Claude call and uses no import.
-- The 4th import is refused; the panel shows 0 of 3.
-- 5 simultaneous runs with 1 import left → exactly 1 runs.
-- Simulated AI outage → run fails, import refunded, empty set deleted, file deleted.
-- A run stuck over 5 min shows as timed out and is refunded.
-- Admin imports beyond 3 succeed; the 201st import of the day (anyone) is refused.
-- After any run, the uploaded file no longer exists in Storage.
-- Import → delete the set → imports left is still reduced (no refund by deletion).
-- A refused run shows in Recent imports as failed + "counted"; an outage run shows "import refunded".
-- Correct answers spread across A–D.
+The ticked ones are tested with a fake Claude. The other two need the real one, so they wait for a key ([#26](https://github.com/adityaRajGit/learnmaxxing/issues/26)).
+
+- [ ] A 10-page PDF, "10 questions, medium", gives ~10 drafts in a new named set under the chosen topic in under ~60 s, each with a source quote found in the PDF.
+- [x] DOCX and TXT of the same content both work; a `.pptx` or `.exe` (even renamed `.pdf`) is rejected with a clear message.
+- [ ] A 300-page PDF is rejected before any Claude call and uses no import.
+- [x] The 4th import is refused; the panel shows 0 of 3.
+- [x] 5 simultaneous runs with 1 import left → exactly 1 runs.
+- [x] Simulated AI outage → run fails, import refunded, empty set deleted, file deleted.
+- [x] A run stuck over 5 min shows as timed out and is refunded.
+- [x] Admin imports beyond 3 succeed; the 201st import of the day (anyone) is refused.
+- [x] After any run, the uploaded file no longer exists in Storage.
+- [x] Import → delete the set → imports left is still reduced (no refund by deletion).
+- [x] A refused run shows in Recent imports as failed + "counted"; an outage run shows "import refunded".
+- [x] Correct answers spread across A–D.
 
 ## Left to the builder
 

@@ -78,13 +78,13 @@ Lobby list · "who answered" row (✓ badge on the avatar) · live standings · 
 
 ## Acceptance checks
 
-- A guest can join with the random avatar in one tap, or customise it in under ~15 s.
-- The same browser joining a second game has its avatar and nickname pre-filled.
-- All 512 combinations render correctly at 24, 32, 48, and 96 px.
-- Changing an avatar in the lobby updates it on every screen within ~1 s. After Start it can't be changed.
-- An invalid avatar code (e.g. `"9-0-0"`) is rejected by the API.
-- Every answer colour/text pair passes WCAG AA; answers are identifiable without colour (letters).
-- With reduced motion on, no animations play.
+- [x] A guest can join with the random avatar in one tap, or customise it in under ~15 s.
+- [x] The same browser joining a second game has its avatar and nickname pre-filled.
+- [x] All 512 combinations render correctly at 24, 32, 48, and 96 px.
+- [x] Changing an avatar in the lobby updates it on every screen within ~1 s. After Start it can't be changed.
+- [x] An invalid avatar code (e.g. `"9-0-0"`) is rejected by the API.
+- [x] Every answer colour/text pair passes WCAG AA; answers are identifiable without colour (letters).
+- [x] With reduced motion on, no animations play.
 
 ## Left to the builder
 
