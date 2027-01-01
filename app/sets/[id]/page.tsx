@@ -5,6 +5,7 @@ import { pageHost, type HostContext } from "@/lib/api/host-route";
 import { listQuestions } from "@/lib/content/questions";
 import { findEditableSet } from "@/lib/content/sets";
 import { listTopics } from "@/lib/content/topics";
+import { getSetRun } from "@/lib/import/runs";
 import { SetDetails } from "./SetDetails";
 import { SetEditor } from "./SetEditor";
 
@@ -12,23 +13,24 @@ export const metadata = { title: "Edit set - Learnmaxxing" };
 
 async function load(host: HostContext, id: string) {
   try {
+    const run = await getSetRun(host, id);
     const { set } = await findEditableSet(host, id);
     const [questions, topics] = await Promise.all([listQuestions(host, id), listTopics(host)]);
-    return { set, questions, topics };
+    return { set, questions, topics, run };
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
   }
 }
 
-export default async function SetPage({ params }: PageProps<"/sets/[id]">) {
+export default async function SetPage({ params, searchParams }: PageProps<"/sets/[id]">) {
   const host = await pageHost();
-  const { set, questions, topics } = await load(host, (await params).id);
+  const { set, questions, topics, run } = await load(host, (await params).id);
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-6">
       <HostHeader user={host.user} />
       <SetDetails initialSet={set} initialTopics={topics} isAdmin={host.isAdmin} />
-      <SetEditor setId={set.id} initialQuestions={questions} />
+      <SetEditor setId={set.id} initialQuestions={questions} initialRun={run} showDrafts={(await searchParams).show === "drafts"} />
     </main>
   );
 }

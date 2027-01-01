@@ -2,16 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { TopicPicker } from "@/components/topic/TopicPicker";
+import { EMPTY_SET, newSetBody, SetFields } from "@/components/topic/SetFields";
 import { callApi } from "@/lib/api/client";
 import type { QuestionSet, Topic } from "@/lib/content/types";
 
 export default function NewSetForm({ initialTopics, isAdmin }: { initialTopics: Topic[]; isAdmin: boolean }) {
   const router = useRouter();
-  const [topics, setTopics] = useState(initialTopics);
-  const [topic, setTopic] = useState<Topic>();
-  const [name, setName] = useState("");
-  const [general, setGeneral] = useState(false);
+  const [set, setSet] = useState(EMPTY_SET);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -19,9 +16,7 @@ export default function NewSetForm({ initialTopics, isAdmin }: { initialTopics: 
     ev.preventDefault();
     setBusy(true);
     setError("");
-    const res = await callApi<{ set: QuestionSet }>("POST", "/api/sets", {
-      topicId: topic?.id, name, general: general && !!topic?.general,
-    });
+    const res = await callApi<{ set: QuestionSet }>("POST", "/api/sets", newSetBody(set));
     if (res.data) return router.push(`/sets/${res.data.set.id}`);
     setBusy(false);
     setError(res.error);
@@ -29,23 +24,7 @@ export default function NewSetForm({ initialTopics, isAdmin }: { initialTopics: 
 
   return (
     <form onSubmit={create} className="flex flex-col gap-4">
-      <TopicPicker
-        topics={topics}
-        value={topic?.id ?? ""}
-        onChange={setTopic}
-        onCreated={(t) => setTopics((list) => [...list, t].sort((a, b) => a.name.localeCompare(b.name)))}
-        isAdmin={isAdmin}
-      />
-      <label className="flex flex-col gap-1">
-        Set name
-        <input required value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-lg border-2 border-ink/30 bg-white px-3 py-2" />
-      </label>
-      {isAdmin && topic?.general && (
-        <label className="flex min-h-11 items-center gap-2">
-          <input type="checkbox" checked={general} onChange={(e) => setGeneral(e.target.checked)} className="size-5" />
-          General set (every host can play it)
-        </label>
-      )}
+      <SetFields initialTopics={initialTopics} isAdmin={isAdmin} value={set} onChange={setSet} />
       <p role="alert" className="text-red-700 empty:hidden">{error}</p>
       <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-accent px-4 font-black disabled:opacity-50">Create set</button>
     </form>

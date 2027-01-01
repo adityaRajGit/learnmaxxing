@@ -20,6 +20,10 @@ const toRun = (r: Row): ImportRun => ({
   quota: r.quota_counted_at ? "counted" : r.quota_refunded_at ? "refunded" : "unused",
 });
 
+/** The host's own runs. Row Level Security hides general sets from everyone, so admins read through the service role. */
+const ownRuns = ({ user, isAdmin, db }: HostContext) =>
+  (isAdmin ? createAdminClient() : db).from("documents").select(COLUMNS).eq("owner_id", user.id);
+
 const NONE_LEFT = `You've used all ${AI_IMPORTS_PER_USER} AI imports.`;
 const PAUSED = "AI imports are paused for today. Try tomorrow.";
 
@@ -96,10 +100,31 @@ export async function createRun(host: HostContext, body: JsonBody): Promise<{ id
   return { id: data, path: `${host.user.id}/${data}/document.${type}` };
 }
 
+const RECENT = 5;
+
+/** For the dashboard: the host's last imports, and how many they have left. */
+export async function getImports(host: HostContext): Promise<{ runs: ImportRun[]; left: number | null }> {
+  await endStuckRuns(); // first, because it can give an import back
+  const [{ data, error }, left] = await Promise.all([
+    ownRuns(host).order("created_at", { ascending: false }).limit(RECENT).overrideTypes<Row[], { merge: false }>(),
+    importsLeft(host),
+  ]);
+  if (error) throw error;
+  return { runs: data.map(toRun), left };
+}
+
+/** The import that is adding questions to this set right now, or null. */
+export async function getSetRun(host: HostContext, setId: string): Promise<ImportRun | null> {
+  await endStuckRuns(); // this can delete the set
+  const { data, error } = await ownRuns(host).eq("set_id", requireId(setId, "Set")).eq("status", "generating").maybeSingle<Row>();
+  if (error) throw error;
+  return data && toRun(data);
+}
+
 /** A run of the caller's. Anyone else's is a 404. */
-export async function getRun({ db }: HostContext, rawId: unknown): Promise<ImportRun> {
+export async function getRun(host: HostContext, rawId: unknown): Promise<ImportRun> {
   await endStuckRuns();
-  const { data, error } = await db.from("documents").select(COLUMNS).eq("id", requireId(rawId, "Import")).maybeSingle<Row>();
+  const { data, error } = await ownRuns(host).eq("id", requireId(rawId, "Import")).maybeSingle<Row>();
   if (error) throw error;
   if (!data) throw new ApiError(404, "Import not found.");
   return toRun(data);
