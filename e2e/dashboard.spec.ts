@@ -39,6 +39,7 @@ test("shows general and own sets in a topic with matching counts", async ({ page
   await expect(general).toHaveText(/^Official setGeneral3 published$/);
   await expect(own).toHaveText(/^My notesYours ?Typed · 2 published · 1 draft$/);
   await expect(general.getByRole("link")).toHaveCount(0);
+  await expect(own.getByRole("link", { name: "My notes" })).toBeVisible();
   await expect(page.getByText("Not yours")).toHaveCount(0);
 
   const start = topic.getByRole("button", { name: `Start game: ${name}` });
@@ -66,7 +67,7 @@ test("a new host sees how to start, and their first set replaces it", async ({ p
   await expect(page.getByLabel("Topic", { exact: true }).locator("option:checked")).toHaveText("Optics");
   await page.getByLabel("Set name").fill("Lenses");
   await page.getByRole("button", { name: "Create set" }).click();
-  await expect(page.getByText("Created Lenses.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Lenses" })).toBeVisible();
   await page.getByRole("link", { name: "Dashboard" }).click();
   await expect(card(page, "Optics").getByText("Lenses")).toBeVisible();
   await expect(page.getByText("No sets of your own yet.")).toHaveCount(0);

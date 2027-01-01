@@ -25,7 +25,7 @@ test("host adds a topic without leaving the form", async ({ page }) => {
   await expect(page.getByLabel("Topic", { exact: true }).locator("option:checked")).toHaveText("Optics");
   await expect(page.getByLabel("Set name")).toHaveValue("Unit 3");
   await page.getByRole("button", { name: "Create set" }).click();
-  await expect(page.getByText("Created Unit 3.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Unit 3" })).toBeVisible();
   const { data } = await session.db.from("question_sets").select("name, origin, topics(name, icon)");
   expect(data).toEqual([{ name: "Unit 3", origin: "manual", topics: { name: "Optics", icon: "atom" } }]);
 });
@@ -43,7 +43,7 @@ test("a general topic's name is refused with a message, then picked from the lis
   await page.getByLabel("Topic", { exact: true }).selectOption(name);
   await page.getByLabel("Set name").fill("My notes");
   await page.getByRole("button", { name: "Create set" }).click();
-  await expect(page.getByText("Created My notes.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "My notes" })).toBeVisible();
 });
 
 test("admin creates a general topic and a general set", async ({ page }) => {
@@ -56,7 +56,7 @@ test("admin creates a general topic and a general set", async ({ page }) => {
   await page.getByLabel("General set (every host can play it)").check();
   await page.getByLabel("Set name").fill("Cells");
   await page.getByRole("button", { name: "Create set" }).click();
-  await expect(page.getByText("Created Cells.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cells" })).toBeVisible();
   const { data } = await admin.from("topics").select("id, owner_id, question_sets(name, is_general)").eq("name", name).single();
   generalIds.push(data!.id);
   expect(data).toMatchObject({ owner_id: null, question_sets: [{ name: "Cells", is_general: true }] });

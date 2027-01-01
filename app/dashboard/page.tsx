@@ -24,7 +24,7 @@ export default async function Dashboard() {
           <p>Press New set, pick a topic, and add your first questions.</p>
         </section>
       )}
-      {topics.map((topic) => <TopicCard key={topic.id} topic={topic} />)}
+      {topics.map((topic) => <TopicCard key={topic.id} topic={topic} isAdmin={host.isAdmin} />)}
     </main>
   );
 }

@@ -1,31 +1,30 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { TopicPicker } from "@/components/topic/TopicPicker";
 import { callApi } from "@/lib/api/client";
 import type { QuestionSet, Topic } from "@/lib/content/types";
 
 export default function NewSetForm({ initialTopics, isAdmin }: { initialTopics: Topic[]; isAdmin: boolean }) {
+  const router = useRouter();
   const [topics, setTopics] = useState(initialTopics);
   const [topic, setTopic] = useState<Topic>();
   const [name, setName] = useState("");
   const [general, setGeneral] = useState(false);
   const [error, setError] = useState("");
-  const [created, setCreated] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function create(ev: React.FormEvent) {
     ev.preventDefault();
     setBusy(true);
     setError("");
-    setCreated("");
     const res = await callApi<{ set: QuestionSet }>("POST", "/api/sets", {
       topicId: topic?.id, name, general: general && !!topic?.general,
     });
+    if (res.data) return router.push(`/sets/${res.data.set.id}`);
     setBusy(false);
-    if (!res.data) return setError(res.error);
-    setCreated(res.data.set.name);
-    setName("");
+    setError(res.error);
   }
 
   return (
@@ -48,7 +47,6 @@ export default function NewSetForm({ initialTopics, isAdmin }: { initialTopics: 
         </label>
       )}
       <p role="alert" className="text-red-700 empty:hidden">{error}</p>
-      <p role="status" className="font-bold empty:hidden">{created && `Created ${created}.`}</p>
       <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-accent px-4 font-black disabled:opacity-50">Create set</button>
     </form>
   );
