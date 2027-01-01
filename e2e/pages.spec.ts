@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { signIn, newEmail } from "./helpers";
+import { hostSession, signIn, newEmail } from "./helpers";
 test("landing: join box and sign-in link", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByLabel("Game code")).toBeVisible();
@@ -29,6 +29,7 @@ test("dashboard shell for a host", async ({ page }) => {
   await expect(page.getByText("Admin", { exact: true })).toHaveCount(0);
 });
 test("admin badge for the admin email", async ({ page }) => {
-  await signIn(page, "admin@test.dev");
+  await page.context().addCookies((await hostSession("admin@test.dev")).cookies);
+  await page.goto("/dashboard");
   await expect(page.getByText("Admin", { exact: true })).toBeVisible();
 });

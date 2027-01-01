@@ -67,8 +67,15 @@ async function newSession(start: (db: SupabaseClient) => Promise<{ error: unknow
 }
 
 export async function hostSession(email = newEmail()): Promise<Session> {
-  const { hashedToken } = await getOtp(email);
-  return newSession((db) => db.auth.verifyOtp({ type: "magiclink", token_hash: hashedToken }));
+  // Tests running in parallel share the admin account, and each new link cancels the previous one.
+  for (let attempt = 1; ; attempt++) {
+    const { hashedToken } = await getOtp(email);
+    try {
+      return await newSession((db) => db.auth.verifyOtp({ type: "magiclink", token_hash: hashedToken }));
+    } catch (e) {
+      if (attempt === 5) throw e;
+    }
+  }
 }
 
 export const guestSession = () => newSession((db) => db.auth.signInAnonymously());
