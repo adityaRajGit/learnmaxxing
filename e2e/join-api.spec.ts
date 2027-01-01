@@ -1,15 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { admin, apiFor, guestSession, hostSession } from "./helpers";
-
-async function newGame() {
-  const api = await apiFor(await hostSession());
-  const { topic } = (await api("POST", "/api/topics", { name: "Optics" })).body;
-  const { set } = (await api("POST", "/api/sets", { topicId: topic.id, name: "Lenses" })).body;
-  await api("POST", `/api/sets/${set.id}/questions`, { text: "Q?", options: ["a", "b", "c", "d"], correctIndex: 0 });
-  const { code } = (await api("POST", "/api/games", { topicId: topic.id })).body as { code: string };
-  const { data } = await admin.from("games").select("id").eq("code", code).single();
-  return { code, id: data!.id as string, host: api, join: `/api/games/${code}/join` };
-}
+import { admin, apiFor, guestSession, hostSession, newGame } from "./helpers";
 
 test("a guest joins, comes back to the same player, and names are unique", async () => {
   const game = await newGame();

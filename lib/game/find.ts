@@ -25,3 +25,8 @@ export async function findPlayer(gameId: string, userId: string): Promise<Player
   if (error) throw error;
   return data;
 }
+
+/** Joining closes when the last question's reveal begins. `join_game` in the database makes the final decision. */
+export function isJoinable(game: Game): boolean {
+  return game.status !== "finished" && !(game.status === "reveal" && (game.current_index ?? 0) >= game.question_count - 1);
+}
