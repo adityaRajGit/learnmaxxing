@@ -20,6 +20,9 @@ export type GameView = {
 export const EMPTY_VIEW: GameView = { state: null, clock: null, online: null, nextCode: null, error: null, gone: false };
 
 const POLL_MS = 2000;
+const RETRY_ADVANCE_MS = 2000;
+/** The server takes answers for 500 ms after a question's deadline, and only then moves on. */
+const QUESTION_GRACE_MS = 600;
 const MIN_GAP_MS = 250;
 const FETCH_TIMEOUT_MS = 5000;
 
@@ -43,6 +46,8 @@ export function followGame(code: string, playerId: string, onChange: (view: Game
   let again = false;
   let lastFetch = -Infinity;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let advanceTimer: ReturnType<typeof setTimeout> | undefined;
+  let tried = { phase: "", at: 0 }; // the last phase this browser asked to leave
 
   function update(change: Partial<GameView>) {
     if (stopped) return;
@@ -60,7 +65,26 @@ export function followGame(code: string, playerId: string, onChange: (view: Game
       return !gone;
     }
     update({ state: res.data, clock: pickClock(view.clock, readClock(res.data.server_now, sent, Date.now())), error: null, gone: false });
+    planAdvance();
     return !connected;
+  }
+
+  /** Asks the server to move on once this phase is over. Every browser does; the server does it once. */
+  function planAdvance() {
+    clearTimeout(advanceTimer);
+    const { state, clock } = view;
+    if (stopped || !clock || !state?.phase_deadline) return;
+    const { status, current_index: index } = state;
+    const phase = `${status} ${index}`;
+    // The clock can be wrong by half its trip. Waiting that long avoids asking too early.
+    const margin = Math.min(clock.trip / 2, 500) + (status === "question" ? QUESTION_GRACE_MS : 0);
+    const due = Date.parse(state.phase_deadline) - clock.offset - Date.now() + margin;
+    const retry = tried.phase === phase ? tried.at + RETRY_ADVANCE_MS - performance.now() : 0;
+    advanceTimer = setTimeout(async () => {
+      tried = { phase, at: performance.now() };
+      await callApi("POST", `/api/games/${code}/advance`, { status, index }, AbortSignal.timeout(FETCH_TIMEOUT_MS));
+      if (!stopped) void refresh(); // plans the next one, or a retry if the phase is the same
+    }, Math.max(due, retry, 0));
   }
 
   // One at a time, so an older answer can never replace a newer one.
@@ -126,6 +150,7 @@ export function followGame(code: string, playerId: string, onChange: (view: Game
     stop() {
       stopped = true;
       clearTimeout(timer);
+      clearTimeout(advanceTimer);
       document.removeEventListener("visibilitychange", onVisible);
       if (channel) leaving = supabase.removeChannel(channel).catch(() => {});
     },

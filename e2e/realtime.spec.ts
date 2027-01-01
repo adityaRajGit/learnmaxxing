@@ -25,6 +25,7 @@ test("three browsers count down together, even with a wrong device clock", async
   const game = await newGame();
   const wrongClock = (page: Page) => page.addInitScript(() => { const real = Date.now; Date.now = () => real() + 90_000; });
   const pages = await Promise.all([play(browser, game, "Ana"), play(browser, game, "Ben"), play(browser, game, "Cleo", wrongClock)]);
+  for (const page of pages) await page.route("**/advance", (route) => route.abort()); // stay on 0
   for (const page of pages) for (const name of ["Ana", "Ben", "Cleo"]) await expect(row(page, name)).toContainText("online");
 
   // When each browser first shows each number. performance.now() is not affected by the changed clock.
