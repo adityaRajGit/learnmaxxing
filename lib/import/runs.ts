@@ -5,6 +5,7 @@ import type { HostContext, JsonBody } from "@/lib/api/host-route";
 import { checkNewSet } from "@/lib/content/sets";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { AI_IMPORTS_PER_DAY, AI_IMPORTS_PER_USER, FILE_TYPES, fileProblem, fileTypeOf, type ImportRun, type ImportSettings } from "./rules";
+import type { Tokens } from "./claude";
 import { readSettings } from "./settings";
 
 const COLUMNS = "id, created_at, filename, status, error, settings, generated_count, quota_counted_at, quota_refunded_at, set:question_sets(id, name)";
@@ -30,8 +31,8 @@ export async function importsLeft({ db, isAdmin }: HostContext): Promise<number 
   return Math.max(0, AI_IMPORTS_PER_USER - (count ?? 0));
 }
 
-/** Deletes the files of runs that are over. A run does that itself; this catches what it left behind. */
-async function removeOldFiles(): Promise<void> {
+/** Deletes the files of runs that are over. Each run does this at its end, and every status check in case one couldn't. */
+export async function removeOldFiles(): Promise<void> {
   const client = createAdminClient();
   const { data, error } = await client.from("documents").select("id, storage_path").in("status", ["done", "failed"]).not("storage_path", "is", null)
     .limit(100).overrideTypes<{ id: string; storage_path: string }[], { merge: false }>();
@@ -50,6 +51,15 @@ export async function endStuckRuns(): Promise<void> {
   after(() => removeOldFiles().catch(console.error));
 }
 
+/** Starts a run of the caller's. It can only be started once. */
+export async function startRun(host: HostContext, rawId: unknown): Promise<ImportRun> {
+  const run = await getRun(host, rawId);
+  const { data, error } = await createAdminClient().rpc("start_import", { p_id: run.id, p_owner_id: host.user.id });
+  if (error) throw error;
+  if (!data) throw new ApiError(409, "This import has already started.");
+  return { ...run, status: "generating" };
+}
+
 /** Counts a run as an import. Returns why it can't be, or null. Runs that start together take turns. */
 export async function claimRun(id: string, isAdmin: boolean): Promise<string | null> {
   const { error } = await createAdminClient().rpc("claim_import", { p_id: id, p_per_user: isAdmin ? null : AI_IMPORTS_PER_USER, p_per_day: AI_IMPORTS_PER_DAY });
@@ -58,8 +68,6 @@ export async function claimRun(id: string, isAdmin: boolean): Promise<string | n
   if (error) throw error;
   return null;
 }
-
-export type Tokens = { input: number; output: number };
 
 /** Ends a run that didn't work. `refund` gives the import back, for failures on our side. */
 export async function failRun(id: string, message: string, { refund, tokens }: { refund: boolean; tokens?: Tokens }): Promise<void> {
