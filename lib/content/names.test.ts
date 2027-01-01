@@ -10,8 +10,9 @@ test.each([["empty", ""], ["blank", " \n\t "], ["too long", "x".repeat(61)], ["a
 test("cleanName counts an emoji as one character", () => {
   expect(cleanName("🧪".repeat(60), 60, "Topic name")).toHaveLength(120);
 });
-test("cleanIcon accepts ids only", () => {
+test("cleanIcon accepts listed icons only", () => {
   expect(cleanIcon("flask")).toBe("flask");
   expect(() => cleanIcon("<svg>")).toThrow("Pick an icon from the list.");
+  expect(() => cleanIcon("toString")).toThrow();
   expect(() => cleanIcon(null)).toThrow();
 });

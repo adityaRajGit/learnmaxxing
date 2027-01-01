@@ -3,13 +3,20 @@ import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
 import { ApiError, requireId } from "@/lib/api/errors";
 import type { HostContext, JsonBody } from "@/lib/api/host-route";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { cleanIcon, cleanName, DEFAULT_ICON, TOPIC_NAME_MAX } from "./names";
-
-export type Topic = { id: string; name: string; icon: string; general: boolean };
+import { DEFAULT_ICON } from "./icons";
+import { cleanIcon, cleanName, TOPIC_NAME_MAX } from "./names";
+import type { Topic } from "./types";
 
 const COLUMNS = "id, name, icon, owner_id";
 type Row = { id: string; name: string; icon: string; owner_id: string | null };
 const toTopic = (r: Row): Topic => ({ id: r.id, name: r.name, icon: r.icon, general: r.owner_id === null });
+
+/** Every topic the caller can see, by name. */
+export async function listTopics({ db }: HostContext): Promise<Topic[]> {
+  const { data, error } = await db.from("topics").select(COLUMNS).order("name").overrideTypes<Row[], { merge: false }>();
+  if (error) throw error;
+  return data.map(toTopic);
+}
 
 /** A topic the caller can see: general, or their own. */
 export async function findTopic({ db }: HostContext, id: unknown): Promise<Topic> {

@@ -5,8 +5,7 @@ import type { HostContext, JsonBody } from "@/lib/api/host-route";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cleanName, SET_NAME_MAX } from "./names";
 import { findTopic } from "./topics";
-
-export type QuestionSet = { id: string; name: string; topicId: string; general: boolean; origin: "manual" | "csv" | "ai" };
+import type { QuestionSet } from "./types";
 
 const COLUMNS = "id, name, topic_id, is_general, origin";
 type Row = { id: string; name: string; topic_id: string; is_general: boolean; origin: QuestionSet["origin"] };

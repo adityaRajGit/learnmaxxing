@@ -1,12 +1,18 @@
 import "server-only";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
-import { isAdminUser, isHostUser } from "@/lib/auth/roles";
+import { isAdminUser, isHostUser, requireHost } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 
 /** Who is calling. `db` is the caller's own session, so Row Level Security applies to it. */
 export type HostContext = { user: User; isAdmin: boolean; db: SupabaseClient };
 export type JsonBody = Record<string, unknown>;
+
+/** The same context for a host page. Guests and visitors are sent to /login. */
+export async function pageHost(): Promise<HostContext> {
+  const user = await requireHost();
+  return { user, isAdmin: isAdminUser(user), db: await createClient() };
+}
 
 async function readBody(request: Request): Promise<JsonBody> {
   if (request.method === "GET" || request.method === "DELETE") return {};
