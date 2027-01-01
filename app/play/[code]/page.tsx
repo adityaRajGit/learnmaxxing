@@ -3,6 +3,7 @@ import { Avatar } from "@/components/avatar/Avatar";
 import { readProfile } from "@/lib/avatar/profile";
 import { findGame, findPlayer, isJoinable } from "@/lib/game/find";
 import { createClient } from "@/lib/supabase/server";
+import GameScreen from "./GameScreen";
 import JoinForm from "./JoinForm";
 
 export const metadata = { title: "Game - Learnmaxxing" };
@@ -24,11 +25,13 @@ export default async function PlayPage({ params }: PageProps<"/play/[code]">) {
       <h1 className="text-xl font-bold">Game code <span className="block text-5xl font-black tracking-widest">{game.code}</span></h1>
       <div className="rounded-2xl bg-white p-6 text-ink">
         {player ? (
-          // Issue #17 replaces this with the lobby.
-          <p className="flex items-center justify-center gap-2 font-bold">
-            <Avatar code={player.avatar} label={`${player.nickname}'s character`} size={40} />
-            <span className="min-w-0 wrap-anywhere">You&apos;re in, {player.nickname}.</span>
-          </p>
+          <div className="flex flex-col gap-4">
+            <p className="flex items-center justify-center gap-2 font-bold">
+              <Avatar code={player.avatar} label={`${player.nickname}'s character`} size={40} />
+              <span className="min-w-0 wrap-anywhere">You&apos;re in, {player.nickname}.</span>
+            </p>
+            <GameScreen code={game.code} playerId={player.id} />
+          </div>
         ) : isJoinable(game) ? (
           <JoinForm code={game.code} signedIn={!!user} initial={readProfile(user)} />
         ) : (

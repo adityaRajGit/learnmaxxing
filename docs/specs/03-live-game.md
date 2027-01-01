@@ -85,7 +85,7 @@ A **guarded, atomic transition** changes state only if the game is still in the 
 
 `$grace` = **500 ms for `question → reveal`** (so answers sent just before 0 still land inside the answer grace) and 0 for every other transition. The early-end transition (everyone answered) skips the deadline check.
 
-Transitions: `starting → question(0)`; `question(i) → reveal(i)`; `reveal(i) → question(i+1)`, or `→ finished` after the last question. Each sets `phase_started_at`, `phase_deadline`, and `last_activity_at`, then broadcasts.
+Transitions: `starting → question(0)`; `question(i) → reveal(i)`; `reveal(i) → question(i+1)`, or `→ finished` after the last question. Each sets `phase_started_at`, `phase_deadline`, and `last_activity_at`, then broadcasts `state`.
 
 **Early end:** after an accepted answer, if every `game_players` row in the game has answered the current question, the server makes the same guarded transition to `reveal` immediately. "Every player" means rows present at that moment, online or not, late joiners included. A friend who silently left costs the rest of that timer.
 
@@ -151,17 +151,17 @@ No new leak: every answer was already shown at its reveal.
 ## Realtime
 
 - Channel `game:{code}` (Broadcast + Presence).
-- **Presence:** each client tracks `{ player_id, nickname }`.
-- **Broadcast** (server, after successful writes):
-  - `state`: after phase transitions, joins/leaves, settings changes. Payload: sanitized snapshot + `server_now`.
-  - `answered`: `{ answered_count, total, player_id }`.
+- **Presence:** each client tracks its player id.
+- **Broadcast** (server, after successful writes). Messages only signal, because anyone with the code can also send on the channel. The game itself always comes from the snapshot:
+  - `state`: after phase transitions, joins/leaves, settings changes. Empty payload; clients fetch the snapshot.
+  - `answered`: `{ question_index, player_id }`. Clients mark that player without a fetch.
   - `next_game`: `{ code }`.
-- **Snapshot:** `GET /api/games/[code]/state` returns the caller-specific sanitized snapshot. Called on load, on reconnect, when the tab becomes visible again, and on suspected missed events.
+- **Snapshot:** `GET /api/games/[code]/state` returns the caller-specific sanitized snapshot. Called on load, on reconnect, when the tab becomes visible again, and on every `state` message.
 - **Fallback:** while the realtime connection is down, the client fetches the snapshot every 2 s.
 
 ### Countdown sync
 
-`offset = server_now − Date.now()` per snapshot. The client renders `deadline − (Date.now() + offset)` and recomputes when the tab becomes visible. It calls `advance` at 0 (**at +600 ms during a question**, to clear the grace). If nothing changes within 2 s it retries (max 3), then refetches.
+`offset = server_now − Date.now()` at the middle of the request, kept from the fastest request ([details](features/15-realtime.md#countdown-sync)). The client renders `deadline − (Date.now() + offset)` and recomputes when the tab becomes visible. It calls `advance` at 0 (**at +600 ms during a question**, to clear the grace). If nothing changes within 2 s it retries (max 3), then refetches.
 
 ## Input and accessibility
 
