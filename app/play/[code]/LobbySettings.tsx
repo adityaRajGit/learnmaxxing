@@ -1,11 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Play } from "@phosphor-icons/react";
 import { callApi } from "@/lib/api/client";
 import type { PlayerState } from "@/lib/game/state";
 
 type Settings = { topicId?: string; setIds?: string[]; questionCount?: number; timePerQuestionSec?: number };
-const FIELD = "w-full min-w-0 rounded-lg border-2 border-ink/30 bg-white px-3 py-2 font-normal";
 
 /** Saves on Enter or when leaving the box, moved into the allowed range. */
 function NumberSetting({ label, note, value, min, max, onSave }: {
@@ -27,9 +27,9 @@ function NumberSetting({ label, note, value, min, max, onSave }: {
         onChange={(e) => setText(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-        className={FIELD}
+        className="field"
       />
-      <span className="text-sm font-normal">{note}</span>
+      <span className="text-sm font-medium">{note}</span>
     </label>
   );
 }
@@ -81,20 +81,25 @@ export default function LobbySettings({ state, options, refresh }: {
   }
 
   return (
-    <section aria-label="Settings" className="flex flex-col gap-4 text-left">
+    <section aria-label="Settings" className="flex flex-col gap-4">
+      <button type="button" onClick={start} disabled={pool === 0 || starting} className="btn min-h-18 bg-accent text-2xl">
+        <Play weight="fill" size={26} aria-hidden /> Start game
+      </button>
+      {pool === 0 && <p>No questions to play. Tick a set with published questions.</p>}
+      <p role="alert" className="alert">{error}</p>
       <label className="flex flex-col gap-1 font-bold">
         Topic
-        <select value={topicId} onChange={(e) => save({ topicId: e.target.value })} className={FIELD}>
+        <select value={topicId} onChange={(e) => save({ topicId: e.target.value })} className="field">
           {!topicId && <option value="" disabled>Choose a topic</option>}
           {topics.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>
       </label>
       {/* These belong to the old topic until the new one is saved. */}
-      <fieldset disabled={unsaved.topicId !== undefined} className="flex min-w-0 flex-col disabled:opacity-50">
+      <fieldset disabled={unsaved.topicId !== undefined} className="flex min-w-0 flex-col disabled:opacity-60">
         <legend className="font-bold">Sets</legend>
         {options.sets.map((s) => (
-          <label key={s.id} className="flex min-h-11 items-center gap-2">
-            <input type="checkbox" checked={ticked.includes(s.id)} onChange={(e) => toggle(s.id, e.target.checked)} className="size-5 shrink-0" />
+          <label key={s.id} className="flex min-h-11 cursor-pointer items-center gap-3">
+            <input type="checkbox" checked={ticked.includes(s.id)} onChange={(e) => toggle(s.id, e.target.checked)} className="size-6 shrink-0" />
             <span className="min-w-0 wrap-anywhere">{s.name} ({s.published})</span>
           </label>
         ))}
@@ -107,11 +112,6 @@ export default function LobbySettings({ state, options, refresh }: {
           value={unsaved.timePerQuestionSec ?? state.time_per_question_sec} onSave={(timePerQuestionSec) => save({ timePerQuestionSec })} />
       </div>
       {drafts > 0 && <p>{plural(drafts, "draft")} won&apos;t be included.</p>}
-      <p role="alert" className="font-bold text-red-700 empty:hidden">{error}</p>
-      <button type="button" onClick={start} disabled={pool === 0 || starting} className="min-h-14 rounded-2xl bg-accent px-6 text-xl font-black disabled:opacity-50">
-        Start game
-      </button>
-      {pool === 0 && <p>No questions to play. Tick a set with published questions.</p>}
     </section>
   );
 }

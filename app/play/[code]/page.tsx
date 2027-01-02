@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { JoinCodeForm } from "@/components/JoinCodeForm";
+import { Logo } from "@/components/ui/Logo";
 import { readProfile } from "@/lib/avatar/profile";
 import { findGame, findPlayer, isJoinable } from "@/lib/game/find";
 import { createClient } from "@/lib/supabase/server";
@@ -12,16 +13,18 @@ export default async function PlayPage({ params }: PageProps<"/play/[code]">) {
   const game = await findGame((await params).code);
   if (!game) {
     return (
-      <main className="mx-auto flex max-w-md flex-col gap-6 p-6 pt-16 text-center">
-        <h1 className="text-3xl font-black">Game not found.</h1>
-        <Link href="/" className="font-bold underline">Try another code</Link>
+      <main className="page flex flex-col gap-6 lg:gap-10">
+        <Logo />
+        <h1 className="title text-5xl lg:text-7xl">Game not found.</h1>
+        <p className="text-lg">Check the code with the host and try again.</p>
+        <JoinCodeForm />
       </main>
     );
   }
   const { data: { user } } = await (await createClient()).auth.getUser();
   const player = user ? await findPlayer(game.id, user.id) : null;
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-6 p-6 text-center">
+    <main className="page flex max-w-[112rem] flex-col gap-4 lg:gap-3.5 lg:py-4">
       {player ? <GameScreen key={player.id} code={game.code} playerId={player.id} /> : (
         <Framed code={game.code}>
           {isJoinable(game)
