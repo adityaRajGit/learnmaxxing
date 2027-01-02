@@ -9,4 +9,4 @@
 - [x] **Question, reveal, standings (#71).** `Book` lays out both screens. Standings slide sideways. `e2e/layout.spec.ts` presses every edge of every answer, and plays with 50 players.
 - [x] **Results and review (#72).** The podium stays visible next to both tabs.
 - [x] **Set editor and imports (#73).**
-- [ ] **Go live (#74).** All tests, a look at every screen at 360, 768, 1366 and 1920 px, merge into `main`, and one real game on the live site.
+- [x] **Go live (#74).** All tests, a look at every screen at 360, 768, 1366 and 1920 px, merge into `main`, and one real game on the live site.
