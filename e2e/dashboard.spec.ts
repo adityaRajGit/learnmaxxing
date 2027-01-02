@@ -70,6 +70,22 @@ test("a new host sees how to start, and their first set replaces it", async ({ p
   await expect(page.getByText("No sets of your own yet.")).toHaveCount(0);
 });
 
+test("each topic has a tab, and Back returns to the one that was open", async ({ page }) => {
+  const host = await hostSession();
+  await makeSet(host, { name: "Algebra" }, "Equations", 1, 0);
+  await makeSet(host, { name: "Poetry" }, "Haiku", 1, 0);
+  await openAs(page, host);
+  await expect(card(page, "Algebra")).toBeVisible(); // the first topic with own sets
+  await expect(card(page, "Poetry")).toHaveCount(0);
+  await page.getByRole("tab", { name: "Poetry" }).click();
+  await expect(card(page, "Poetry").getByText("Haiku")).toBeVisible();
+  await expect(card(page, "Algebra")).toHaveCount(0);
+  await page.getByRole("link", { name: "Haiku" }).click();
+  await expect(page.getByRole("heading", { name: "Haiku" })).toBeVisible();
+  await page.goBack();
+  await expect(card(page, "Poetry")).toBeVisible();
+});
+
 test("a guest session is sent to login", async ({ page }) => {
   await openAs(page, await guestSession());
   await expect(page).toHaveURL(/\/login$/);
@@ -82,5 +98,8 @@ test("the longest names fit a 360 px phone", async ({ page }) => {
   await makeSet(host, { name: "Drawing" }, "My formulas", 16, 0);
   await openAs(page, host);
   await expect(card(page, "Drawing")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.getByRole("tab", { name: "W".repeat(60) }).click();
+  await expect(page.getByText("M".repeat(100))).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
