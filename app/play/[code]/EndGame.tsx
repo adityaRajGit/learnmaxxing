@@ -18,15 +18,15 @@ export default function EndGame({ code, refresh }: { code: string; refresh: () =
     setBusy(false);
   }
 
-  if (!asking) return <button type="button" onClick={() => setAsking(true)} className="min-h-11 font-bold underline">End game</button>;
+  if (!asking) return <button type="button" onClick={() => setAsking(true)} className="link min-h-11 cursor-pointer">End game</button>;
   return (
-    <section aria-label="End game" className="flex flex-col gap-2">
+    <section aria-label="End game" className="flex flex-wrap items-center gap-3">
       <p className="font-bold">End the game for everyone?</p>
-      <div className="flex justify-center gap-2">
-        <button type="button" disabled={busy} onClick={end} className="min-h-11 rounded-lg border-2 border-current/40 px-4 font-bold disabled:opacity-50">Yes, end it</button>
-        <button type="button" disabled={busy} autoFocus onClick={() => setAsking(false)} className="min-h-11 px-4 font-bold underline">Keep playing</button>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" disabled={busy} onClick={end} className="btn btn-sm bg-pop">Yes, end it</button>
+        <button type="button" disabled={busy} autoFocus onClick={() => setAsking(false)} className="btn btn-sm">Keep playing</button>
       </div>
-      <p role="alert" className="rounded-lg bg-white px-3 py-2 font-bold text-red-700 empty:hidden">{error}</p>
+      <p role="alert" className="alert">{error}</p>
     </section>
   );
 }

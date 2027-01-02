@@ -20,18 +20,18 @@ export function StartGameButton({ topicId, topicName, playable }: { topicId: str
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <div className="flex flex-col gap-2 max-sm:w-full">
       <button
         type="button"
         disabled={!playable || busy}
         aria-label={`Start game: ${topicName}`}
         onClick={start}
-        className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-accent px-4 font-black disabled:cursor-not-allowed disabled:bg-ink/10 disabled:text-ink/70"
+        className="btn min-h-16 bg-accent px-7 text-xl"
       >
-        <Play weight="fill" aria-hidden /> Start game
+        <Play weight="fill" size={24} aria-hidden /> Start game
       </button>
       {!playable && <p className="text-sm">Publish a question to play this topic.</p>}
-      <p role="alert" className="text-sm font-bold text-red-700 empty:hidden">{error}</p>
+      <p role="alert" className="alert text-sm">{error}</p>
     </div>
   );
 }

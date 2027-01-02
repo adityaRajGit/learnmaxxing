@@ -60,8 +60,8 @@ export default function ImportForm({ initialTopics, isAdmin }: { initialTopics: 
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1">
+    <form onSubmit={submit} className="flex flex-col gap-5">
+      <label className="flex flex-col gap-1.5 font-bold">
         CSV file
         <input
           type="file"
@@ -70,18 +70,18 @@ export default function ImportForm({ initialTopics, isAdmin }: { initialTopics: 
           // Clearing first lets a host fix the file and choose the same one again.
           onClick={(e) => { e.currentTarget.value = ""; choose(undefined); }}
           onChange={(e) => choose(e.target.files?.[0])}
-          className="w-full min-w-0 rounded-lg border-2 border-ink/30 bg-white p-2 file:mr-3 file:min-h-9 file:rounded-md file:bg-ink/10 file:px-3 file:font-bold"
+          className="field border-dashed p-2 file:mr-3 file:min-h-10 file:cursor-pointer file:rounded-lg file:border-2 file:border-solid file:border-ink file:bg-sky file:px-3 file:font-bold"
         />
       </label>
       <SetFields initialTopics={initialTopics} isAdmin={isAdmin} value={set} onChange={setSet} />
-      <div role="alert" className="flex flex-col gap-2 text-red-700 empty:hidden">
-        {error && <p className="font-bold">{error.message}</p>}
+      <div role="alert" className="alert flex flex-col gap-2">
+        {error && <p>{error.message}</p>}
         {error?.details && (
-          <ul className="max-h-64 list-disc overflow-y-auto pl-5 wrap-anywhere">{error.details.map((d, i) => <li key={i}>{d}</li>)}</ul>
+          <ul className="max-h-64 list-disc overflow-y-auto pl-5 font-medium wrap-anywhere">{error.details.map((d, i) => <li key={i}>{d}</li>)}</ul>
         )}
       </div>
       {checked && <Preview preview={checked.preview} />}
-      <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-accent px-4 font-black disabled:opacity-50">
+      <button type="submit" disabled={busy} className="btn bg-accent">
         {checked ? "Create set" : "Check file"}
       </button>
     </form>
@@ -90,8 +90,8 @@ export default function ImportForm({ initialTopics, isAdmin }: { initialTopics: 
 
 function Preview({ preview: { count, sample } }: { preview: CsvPreview }) {
   return (
-    <section aria-label="Preview" className="rounded-xl border-2 border-ink/20 p-4">
-      <p role="status" className="font-black">{count === 1 ? "1 question" : `${count} questions`} ready to import.</p>
+    <section aria-label="Preview" className="rounded-xl border-3 border-ink bg-cream p-4">
+      <p role="status" className="title text-xl">{count === 1 ? "1 question" : `${count} questions`} ready to import.</p>
       {count > sample.length && <p className="text-sm">Showing the first {sample.length}.</p>}
       <ol className="mt-2 flex list-decimal flex-col gap-3 pl-5">
         {sample.map((q, i) => (

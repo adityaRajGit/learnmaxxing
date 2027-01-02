@@ -7,8 +7,6 @@ import { callApi } from "@/lib/api/client";
 import { DEFAULT_ICON, SUBJECT_ICONS, type SubjectIcon } from "@/lib/content/icons";
 import type { Topic } from "@/lib/content/types";
 
-const field = "w-full min-w-0 rounded-lg border-2 border-ink/30 bg-white px-3 py-2";
-
 type Props = {
   topics: Topic[];
   value: string;
@@ -26,10 +24,10 @@ export function TopicPicker({ topics, value, onChange, onCreated, isAdmin }: Pro
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={`${id}-topic`}>Topic</label>
+      <label htmlFor={`${id}-topic`} className="font-bold">Topic</label>
       <div className="flex items-center gap-2">
-        <TopicIcon icon={selected?.icon ?? DEFAULT_ICON} size={28} />
-        <select id={`${id}-topic`} required value={value} onChange={(e) => onChange(topics.find((t) => t.id === e.target.value))} className={field}>
+        <TopicIcon icon={selected?.icon ?? DEFAULT_ICON} size={34} />
+        <select id={`${id}-topic`} required value={value} onChange={(e) => onChange(topics.find((t) => t.id === e.target.value))} className="field">
           <option value="">Choose a topic</option>
           {groups.map(([label, list]) => list.length > 0 && (
             <optgroup key={label} label={label}>
@@ -45,8 +43,8 @@ export function TopicPicker({ topics, value, onChange, onCreated, isAdmin }: Pro
           onCreated={(topic) => { onCreated(topic); onChange(topic); setAdding(false); }}
         />
       ) : (
-        <button type="button" onClick={() => setAdding(true)} className="inline-flex min-h-11 items-center gap-1 self-start font-bold underline">
-          <Plus weight="fill" aria-hidden /> New topic
+        <button type="button" onClick={() => setAdding(true)} className="link inline-flex min-h-11 cursor-pointer items-center gap-1.5 self-start">
+          <Plus weight="bold" aria-hidden /> New topic
         </button>
       )}
     </div>
@@ -73,8 +71,8 @@ function NewTopic({ isAdmin, onCreated, onCancel }: { isAdmin: boolean; onCreate
   }
 
   return (
-    <div role="group" aria-label="New topic" className="flex flex-col gap-3 rounded-xl border-2 border-ink/20 p-4">
-      <label className="flex flex-col gap-1">
+    <div role="group" aria-label="New topic" className="flex flex-col gap-3 rounded-xl border-3 border-ink bg-cream p-4">
+      <label className="flex flex-col gap-1.5 font-bold">
         Topic name
         <input
           autoFocus
@@ -87,15 +85,15 @@ function NewTopic({ isAdmin, onCreated, onCancel }: { isAdmin: boolean; onCreate
             e.preventDefault(); // don't submit the form around us
             add();
           }}
-          className={field}
+          className="field"
         />
       </label>
-      <p id={`${id}-error`} role="alert" className="text-red-700 empty:hidden">{error}</p>
+      <p id={`${id}-error`} role="alert" className="alert">{error}</p>
       <fieldset>
         <legend>Icon: <strong>{SUBJECT_ICONS[icon]}</strong></legend>
         <div className="mt-1 grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1">
           {(Object.keys(SUBJECT_ICONS) as SubjectIcon[]).map((key) => (
-            <span key={key} title={SUBJECT_ICONS[key]} className="relative flex h-11 items-center justify-center rounded-lg border-2 border-transparent has-checked:border-ink has-checked:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">
+            <span key={key} title={SUBJECT_ICONS[key]} className="relative flex h-11 items-center justify-center rounded-lg border-2 border-transparent hover:bg-mute has-checked:border-ink has-checked:bg-accent has-focus-visible:outline-3 has-focus-visible:outline-focus">
               <input
                 type="radio"
                 name={`${id}-icon`}
@@ -110,14 +108,14 @@ function NewTopic({ isAdmin, onCreated, onCancel }: { isAdmin: boolean; onCreate
         </div>
       </fieldset>
       {isAdmin && (
-        <label className="flex min-h-11 items-center gap-2">
-          <input type="checkbox" checked={general} onChange={(e) => setGeneral(e.target.checked)} className="size-5" />
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 font-bold">
+          <input type="checkbox" checked={general} onChange={(e) => setGeneral(e.target.checked)} className="size-6" />
           General (visible to everyone)
         </label>
       )}
-      <div className="flex gap-2">
-        <button type="button" onClick={add} disabled={busy} className="min-h-11 rounded-lg bg-accent px-4 font-black disabled:opacity-50">Add topic</button>
-        <button type="button" onClick={onCancel} className="min-h-11 rounded-lg px-4 font-bold underline">Cancel</button>
+      <div className="flex flex-wrap gap-3">
+        <button type="button" onClick={add} disabled={busy} className="btn btn-sm bg-accent">Add topic</button>
+        <button type="button" onClick={onCancel} className="btn btn-sm">Cancel</button>
       </div>
     </div>
   );

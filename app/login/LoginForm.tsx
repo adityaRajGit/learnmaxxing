@@ -6,9 +6,6 @@ import { CaptchaBox } from "@/components/CaptchaBox";
 import { Captcha, CaptchaError } from "@/lib/auth/captcha";
 import { createClient } from "@/lib/supabase/client";
 
-const input = "w-full rounded-lg border-2 border-ink/30 bg-white px-3 py-2";
-const button = "rounded-lg bg-accent px-4 py-2 font-display text-ink disabled:opacity-50";
-
 export default function LoginForm({ initialError }: { initialError?: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -58,21 +55,21 @@ export default function LoginForm({ initialError }: { initialError?: string }) {
 
   if (!sent) {
     return (
-      <form onSubmit={send} className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1">
+      <form onSubmit={send} className="flex flex-col gap-5">
+        <label className="flex flex-col gap-1.5 font-bold">
           Email
-          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={input} />
+          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="field" />
         </label>
         <CaptchaBox captcha={captcha} />
-        <p role="alert" className="text-red-700">{error}</p>
-        <button type="submit" disabled={busy} className={button}>Send sign-in email</button>
+        <p role="alert" className="alert">{error}</p>
+        <button type="submit" disabled={busy} className="btn bg-accent">Send sign-in email</button>
       </form>
     );
   }
   return (
-    <form onSubmit={verify} className="flex flex-col gap-3">
-      <p>We sent a sign-in link and a 6-digit code to {email}.</p>
-      <label className="flex flex-col gap-1">
+    <form onSubmit={verify} className="flex flex-col gap-5">
+      <p className="wrap-anywhere">We sent a sign-in link and a 6-digit code to {email}.</p>
+      <label className="flex flex-col gap-1.5 font-bold">
         6-digit code
         <input
           inputMode="numeric"
@@ -81,13 +78,13 @@ export default function LoginForm({ initialError }: { initialError?: string }) {
           required
           value={token}
           onChange={(e) => setToken(e.target.value)}
-          className={input}
+          className="field title text-3xl tracking-[.2em]"
         />
       </label>
       <CaptchaBox captcha={captcha} />
-      <p role="alert" className="text-red-700">{error}</p>
-      <button type="submit" disabled={busy} className={button}>Sign in</button>
-      <button type="button" disabled={busy} onClick={() => send()} className="underline">Send a new code</button>
+      <p role="alert" className="alert">{error}</p>
+      <button type="submit" disabled={busy} className="btn bg-accent">Sign in</button>
+      <button type="button" disabled={busy} onClick={() => send()} className="link min-h-11 cursor-pointer self-center">Send a new code</button>
     </form>
   );
 }

@@ -12,7 +12,7 @@ test("the podium and the full ranking", async ({ browser }) => {
   await game.set({ status: "finished", current_index: 2, phase_deadline: null });
   const page = await openGame(browser, game.players[0].session, game.code);
   await expect(page.getByRole("heading", { name: "Game over" })).toBeVisible();
-  await expect(podium(page)).toHaveText([/^Ben2,9001$/, /^Ann1,8402$/, /^.+03$/]);
+  await expect(podium(page)).toHaveText([/^1Ben2,900$/, /^2Ann1,840$/, /^3.+0$/]);
   await expect(ranking(page)).toHaveText([/Rank.*Player.*Score.*Correct.*Average time/, /^1Ben2,9003\/31\.2 s$/, /^2Ann \(you\)1,8402\/34\.5 s$/, /^3.*00\/3–$/, /^3Cat00\/1–$/]);
   const [first, second, third] = await Promise.all([0, 1, 2].map((i) => podium(page).nth(i).boundingBox()));
   expect(second!.x).toBeLessThan(first!.x);

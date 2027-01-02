@@ -1,18 +1,10 @@
 import Link from "next/link";
-import { TopicIcon } from "@/components/topic/TopicIcon";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import type { DashboardTopic, SetSummary } from "@/lib/content/dashboard";
 import { StartGameButton } from "./StartGameButton";
 
 const ORIGIN = { manual: "Typed", csv: "CSV", ai: "AI" } as const;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
-function Badge({ general }: { general: boolean }) {
-  return (
-    <span className={`rounded-full px-2 py-0.5 text-sm font-bold ${general ? "bg-accent" : "bg-ink/10"}`}>
-      {general ? "General" : "Yours"}
-    </span>
-  );
-}
 
 function details(set: SetSummary): string {
   const parts = [`${set.published} published`];
@@ -23,34 +15,45 @@ function details(set: SetSummary): string {
   return parts.join(" · ");
 }
 
-export function TopicCard({ topic, isAdmin }: { topic: DashboardTopic; isAdmin: boolean }) {
+/** A topic's sheet: its sets, and the button to play them. */
+export function TopicCard({ topic, isAdmin, colour }: { topic: DashboardTopic; isAdmin: boolean; colour: string }) {
   const headingId = `topic-${topic.id}`;
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-4 rounded-2xl bg-white p-6 text-ink">
-      <div className="flex items-start gap-3">
-        <TopicIcon icon={topic.icon} size={32} />
+    <section aria-labelledby={headingId} className={`card flex flex-col gap-5 rounded-tl-none p-4 [--lift:8px] sm:p-6 ${colour}`}>
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 id={headingId} className="min-w-0 text-xl font-black wrap-anywhere">{topic.name}</h2>
-            {topic.general && <Badge general />}
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 id={headingId} className="title min-w-0 text-4xl wrap-anywhere lg:text-5xl">{topic.name}</h2>
+            {topic.general && <span className="tag">General</span>}
           </div>
-          <p className="text-sm">{plural(topic.sets.length, "set")} · {topic.published} published</p>
+          <p className="mt-1.5">{plural(topic.sets.length, "set")} · {topic.published} published</p>
         </div>
+        <StartGameButton topicId={topic.id} topicName={topic.name} playable={topic.published > 0} />
       </div>
-      <ul className="flex flex-col divide-y-2 divide-ink/10 border-y-2 border-ink/10">
-        {topic.sets.map((set) => (
-          <li key={set.id} className="py-3">
-            <div className="flex flex-wrap items-center gap-2">
-              {set.general && !isAdmin
-                ? <span className="min-w-0 font-bold wrap-anywhere">{set.name}</span>
-                : <Link href={`/sets/${set.id}`} className="min-w-0 py-2 font-bold underline wrap-anywhere">{set.name}</Link>}
-              <Badge general={set.general} />
-            </div>
-            <p className="text-sm">{details(set)}</p>
-          </li>
-        ))}
+      <ul className="divide-y-2 divide-rule rounded-xl border-3 border-ink bg-white">
+        {topic.sets.map((set) => {
+          const text = (
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="min-w-0 text-lg font-bold wrap-anywhere group-hover:underline">{set.name}</span>
+                <span className={`tag ${set.general ? "bg-accent" : ""}`}>{set.general ? "General" : "Yours"}</span>
+              </span>
+              <span className="block text-sm">{details(set)}</span>
+            </span>
+          );
+          const row = "flex min-h-18 items-center gap-3 px-4 py-2.5";
+          return (
+            <li key={set.id}>
+              {set.general && !isAdmin ? <div className={row}>{text}</div> : (
+                <Link href={`/sets/${set.id}`} className={`group ${row} rounded-lg -outline-offset-4 hover:bg-cream`}>
+                  {text}
+                  <ArrowRight weight="bold" size={22} aria-hidden className="shrink-0 transition-transform motion-safe:group-hover:translate-x-1" />
+                </Link>
+              )}
+            </li>
+          );
+        })}
       </ul>
-      <StartGameButton topicId={topic.id} topicName={topic.name} playable={topic.published > 0} />
     </section>
   );
 }

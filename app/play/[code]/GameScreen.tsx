@@ -19,7 +19,7 @@ export default function GameScreen({ code, playerId }: { code: string; playerId:
       <Framed code={code}>
         <div className="flex flex-col gap-4">
           <p role="status" className="font-bold">You&apos;re no longer in this game.</p>
-          <button type="button" onClick={() => router.refresh()} className="min-h-14 rounded-2xl bg-accent px-6 text-xl font-black">Join again</button>
+          <button type="button" onClick={() => router.refresh()} className="btn bg-accent">Join again</button>
         </div>
       </Framed>
     );
@@ -29,11 +29,11 @@ export default function GameScreen({ code, playerId }: { code: string; playerId:
   const playing = state.status === "starting" || ((state.status === "question" || state.status === "reveal") && state.question);
   return (
     <>
-      {state.status === "lobby" && <Framed code={code}><Lobby state={state} online={online} refresh={refresh} /></Framed>}
+      {state.status === "lobby" && <Lobby state={state} online={online} refresh={refresh} />}
       {state.status === "starting" && (
-        <div className="flex flex-col gap-6 py-16">
-          <h1 className="text-3xl font-black">Get ready…</h1>
-          {state.phase_deadline && <Countdown deadline={state.phase_deadline} clock={clock} className="text-9xl text-accent" />}
+        <div className="flex flex-1 flex-col items-center justify-center gap-10 py-10 text-center">
+          <h1 className="title text-5xl lg:text-8xl">Get ready…</h1>
+          {state.phase_deadline && <Countdown deadline={state.phase_deadline} clock={clock} hurryFrom={3} className="size-52 border-8 text-[7rem] lg:size-72 lg:text-[10rem]" />}
         </div>
       )}
       {state.status === "question" && state.question && <QuestionScreen key={state.question.index} state={state} clock={clock} refresh={refresh} />}
@@ -44,9 +44,13 @@ export default function GameScreen({ code, playerId }: { code: string; playerId:
         {state.next_code && !state.you.is_host && "The host is playing again. You can join the next game."}
       </p>
       {state.status === "finished" && <FinalScreen state={state} />}
-      {playing && <p className="text-sm">Game code <span className="font-black tracking-widest">{code}</span></p>}
-      {state.you.is_host && state.status !== "finished" && <EndGame code={code} refresh={refresh} />}
-      <p role="status" className="text-sm empty:hidden">{error}</p>
+      <p role="status" className="font-bold empty:hidden">{error}</p>
+      {(playing || (state.you.is_host && state.status !== "finished")) && (
+        <div className={`flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-2 ${playing ? "lg:order-first" : ""}`}>
+          {playing && <p>Game code <span className="title text-xl tracking-widest">{code}</span></p>}
+          {state.you.is_host && <EndGame code={code} refresh={refresh} />}
+        </div>
+      )}
     </>
   );
 }

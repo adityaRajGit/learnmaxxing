@@ -72,8 +72,8 @@ test("an answer that didn't arrive can be sent again", async ({ browser }) => {
   await expect(page.getByText("Answered 1/2")).toBeVisible();
 });
 
-test("fits a 360 x 640 phone, with the top 3, your own row and everyone on request", async ({ browser }) => {
-  const game = await gameWith("Ann", "Ben", "Cat", "Dan", "W".repeat(20));
+test("fits a 360 x 640 phone, with the top 3, you and everyone on request", async ({ browser }) => {
+  const game = await gameWith("Ann", "Ben", "W".repeat(20), "Dan", "Eve");
   for (const [i, score] of [4000, 3000, 2000, 1000, 500].entries()) await admin.from("game_players").update({ score }).eq("id", game.players[i].id);
   await game.question(0);
   const page = await openGame(browser, game.players[4].session, game.code, { viewport: { width: 360, height: 640 }, hasTouch: true });
@@ -81,7 +81,7 @@ test("fits a 360 x 640 phone, with the top 3, your own row and everyone on reque
     await expect(tile(page, name)).toBeInViewport({ ratio: 1 });
     expect((await tile(page, name).boundingBox())!.height).toBeGreaterThanOrEqual(56);
   }
-  await expect(rows(page)).toHaveText([/1\.Ann4,000/, /2\.Ben3,000/, /3\.Cat2,000/, /5\.W{20} \(you\)500/]);
+  await expect(rows(page)).toHaveText([/1\.Ann4,000/, /2\.Ben3,000/, /3\.W{20}2,000/, /5\.You500/]);
   await page.getByRole("button", { name: "Show all 6" }).click();
   await expect(rows(page)).toHaveCount(6);
   await page.getByRole("button", { name: "Show fewer" }).click();

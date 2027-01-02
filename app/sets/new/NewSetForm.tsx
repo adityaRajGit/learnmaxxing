@@ -23,10 +23,10 @@ export default function NewSetForm({ initialTopics, isAdmin }: { initialTopics: 
   }
 
   return (
-    <form onSubmit={create} className="flex flex-col gap-4">
+    <form onSubmit={create} className="flex flex-col gap-5">
       <SetFields initialTopics={initialTopics} isAdmin={isAdmin} value={set} onChange={setSet} />
-      <p role="alert" className="text-red-700 empty:hidden">{error}</p>
-      <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-accent px-4 font-black disabled:opacity-50">Create set</button>
+      <p role="alert" className="alert">{error}</p>
+      <button type="submit" disabled={busy} className="btn bg-accent">Create set</button>
     </form>
   );
 }

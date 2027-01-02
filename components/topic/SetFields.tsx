@@ -31,13 +31,13 @@ export function SetFields({ initialTopics, isAdmin, value: { topic, name, genera
         onCreated={(t) => setTopics((list) => [...list, t].sort((a, b) => a.name.localeCompare(b.name)))}
         isAdmin={isAdmin}
       />
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1.5 font-bold">
         Set name
-        <input required value={name} onChange={(e) => change({ name: e.target.value })} className="w-full rounded-lg border-2 border-ink/30 bg-white px-3 py-2" />
+        <input required value={name} onChange={(e) => change({ name: e.target.value })} className="field" />
       </label>
       {isAdmin && topic?.general && (
-        <label className="flex min-h-11 items-center gap-2">
-          <input type="checkbox" checked={general} onChange={(e) => change({ general: e.target.checked })} className="size-5" />
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 font-bold">
+          <input type="checkbox" checked={general} onChange={(e) => change({ general: e.target.checked })} className="size-6" />
           General set (every host can play it)
         </label>
       )}

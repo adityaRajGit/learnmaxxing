@@ -43,7 +43,7 @@ test("everyone sees the answer, the picks, their own result and the new ranking"
   await expect(cat.getByText("Your answer")).toHaveCount(0);
   await expect(ben.getByRole("status").filter({ hasText: "The answer is C, Oxygen." })).toHaveText(/^Correct!/);
 
-  await expect(rows(ann)).toHaveText([/1\.Ben.*up 11,[45]\d\d/, /2\.Ann \(you\).*down 1900/, /3\.Cat.*no change100/]);
+  await expect(rows(ann)).toHaveText([/1\.Ben.*up 11,[45]\d\d/, /2\.You.*down 1900/, /3\.Cat.*no change100/, /4\..*no change0/]);
 });
 
 test("someone who joins during the reveal is told when they play", async ({ browser }) => {
@@ -66,11 +66,11 @@ test("tiles and rows move, unless the player asked for less motion", async ({ br
     return page;
   };
   const moving = await open("no-preference");
-  await expect.poll(async () => new Set(await names(moving))).toEqual(new Set(["grow", "fade-tile", "slide-rank"]));
+  await expect.poll(async () => new Set(await names(moving))).toEqual(new Set(["grow", "fade-tile", "stamp", "slide-rank"]));
   const still = await open("reduce");
   expect(await names(still)).toEqual([]);
   const [first, second] = [await rows(still).nth(0).boundingBox(), await rows(still).nth(1).boundingBox()];
-  expect(first!.y).toBeLessThan(second!.y);
+  expect(first!.x).toBeLessThan(second!.x);
 });
 
 test("fits a 360 px phone with long texts and no explanation", async ({ browser }) => {

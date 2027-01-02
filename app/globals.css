@@ -1,21 +1,36 @@
 @import "tailwindcss";
 
+/* The Sticker Book look: docs/specs/features/68-sticker-book.md. Colours are also in lib/theme/palette.ts. */
 @theme {
-  --color-bg-top: #3a1f7a;
-  --color-bg-bottom: #1d1147;
-  --color-accent: #ffd23f;
-  --color-ink: #1d1147;
-  --color-answer-a: #d42a46;
-  --color-answer-b: #0f7f74;
-  --color-answer-c: #f59e0b;
-  --color-answer-d: #6a45f5;
-  --font-display: var(--font-nunito);
+  --color-paper: #e8f1ff;
+  --color-grid: #cfe0f7;
+  --color-ink: #15161e;
+  --color-accent: #ffd60a;
+  --color-pop: #ff7a5c;
+  --color-answer-a: #ff9385;
+  --color-answer-b: #6fd6c2;
+  --color-answer-c: #ffcf4a;
+  --color-answer-d: #bda8ff;
+  --color-sky: #9fd0ff;
+  --color-cream: #fff8d6;
+  --color-mute: #dde6f2;
+  --color-rule: #b9cbe6;
+  --color-fold: #8ea6c8;
+  --color-focus: #2557d6;
+  --color-good: #14653a;
+  --color-bad: #b3261e;
+
+  --font-sans: var(--font-lexend), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), "Arial Black", sans-serif;
+  --radius-box: 14px;
 
   /* Each ends at the element's resting style, so skipping the animation changes nothing else. */
   --animate-grow: grow 0.5s ease-out;
   --animate-fade-tile: fade-tile 0.6s ease-out;
-  --animate-slide-rank: slide-rank 0.7s 0.4s ease-in-out backwards;
-
+  --animate-slide-rank: slide-rank 0.8s 0.4s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+  --animate-pop-in: pop-in 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  --animate-stamp: stamp 0.25s ease-in backwards;
+  --animate-tick: tick 0.3s ease-out;
   --animate-rise: rise 0.6s ease-out backwards;
   --animate-confetti: confetti 2s linear;
 
@@ -28,21 +43,199 @@
   }
   @keyframes grow {
     from { scale: 1; }
-    60% { scale: 1.08; }
+    60% { scale: 1.06; }
   }
   @keyframes fade-tile {
     from { background-color: var(--tile); }
   }
-  /* --rows: how many rows lower it was before. Rows are 0.25rem apart. */
+  /* --places: how many places further back it was before. Places are 0.625rem apart. */
   @keyframes slide-rank {
-    from { translate: 0 calc(var(--rows) * (100% + 0.25rem)); }
+    from { translate: calc(var(--places) * (100% + 0.625rem)) 0; }
+  }
+  @keyframes pop-in {
+    from { scale: 0; rotate: -40deg; }
+  }
+  @keyframes stamp {
+    from { scale: 2.2; opacity: 0; }
+  }
+  @keyframes tick {
+    from { scale: 1.3; }
   }
 }
 
-body {
-  min-height: 100dvh;
-  background: linear-gradient(160deg, var(--color-bg-top), var(--color-bg-bottom));
-  color: #ffffff;
+@layer base {
+  body {
+    display: flex;
+    min-height: 100dvh;
+    flex-direction: column;
+    background:
+      linear-gradient(var(--color-grid) 1px, transparent 1px) 0 0 / 28px 28px,
+      linear-gradient(90deg, var(--color-grid) 1px, transparent 1px) 0 0 / 28px 28px,
+      var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 500;
+  }
+  :focus-visible {
+    outline: 4px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-ink);
+  }
+}
+
+/* --- Shared pieces --- */
+
+/* The content of a page: full width with a limit, and room at the sides. */
+@utility page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 88rem;
+  flex: 1;
+  padding: clamp(1rem, 2.5vw, 2rem) clamp(1rem, 4vw, 3.5rem);
+}
+
+@utility title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* A box with an ink outline and a hard shadow. --lift is how far the shadow reaches. */
+@utility card {
+  --lift: 6px;
+  border: 3px solid var(--color-ink);
+  border-radius: var(--radius-box);
+  background-color: #fff;
+  box-shadow: var(--lift) var(--lift) 0 var(--color-ink);
+}
+
+/* Lifts under the pointer and presses down onto its shadow.
+   ::after also catches the pointer just outside, because a button that moves away from it would lose the click.
+   Keep at least 12 px between two of these, or the area of one covers the edge of the other. */
+@utility press {
+  position: relative;
+  transition: translate 0.12s, box-shadow 0.12s, background-color 0.15s;
+  &:not(:disabled, [aria-disabled="true"]) {
+    cursor: pointer;
+    &:hover::after,
+    &:active::after {
+      position: absolute;
+      inset: calc(-6px - var(--lift));
+      content: "";
+    }
+    @media (hover: hover) {
+      &:hover {
+        box-shadow: calc(var(--lift) + 2px) calc(var(--lift) + 2px) 0 var(--color-ink);
+      }
+    }
+    &:active {
+      box-shadow: 0 0 0 var(--color-ink);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      @media (hover: hover) {
+        &:hover {
+          translate: -2px -2px;
+        }
+      }
+      &:active {
+        translate: var(--lift) var(--lift);
+      }
+    }
+  }
+}
+
+@utility btn {
+  @apply card press;
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.375rem 1.25rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  &:disabled,
+  &[aria-disabled="true"] {
+    cursor: not-allowed;
+    background-color: var(--color-mute);
+    box-shadow: none;
+  }
+}
+
+/* A small button, for rows and lists. */
+@utility btn-sm {
+  --lift: 3px;
+  min-height: 2.75rem;
+  border-width: 2px;
+  border-radius: 10px;
+  padding-inline: 0.875rem;
+  font-size: 0.9375rem;
+}
+
+@utility field {
+  width: 100%;
+  min-width: 0;
+  min-height: 3.25rem;
+  border: 3px solid var(--color-ink);
+  border-radius: 12px;
+  background-color: #fff;
+  padding: 0.5rem 0.875rem;
+  font-weight: 500;
+  &:disabled {
+    background-color: var(--color-mute);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--color-bad);
+  }
+}
+
+@utility link {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  &:hover {
+    color: var(--color-bad);
+  }
+}
+
+/* A short label in a box. */
+@utility tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 8px;
+  background-color: #fff;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* An error that can appear on any background. */
+@utility alert {
+  border: 3px solid var(--color-bad);
+  border-radius: 10px;
+  background-color: #fff;
+  padding: 0.5rem 0.75rem;
+  color: var(--color-bad);
+  font-weight: 700;
+  &:empty {
+    display: none;
+  }
+}
+
+/* A white outline around the character's own shape. */
+@utility sticker {
+  filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
+    drop-shadow(0 2px 2px rgb(21 22 30 / 0.45));
 }
 
 @media (prefers-reduced-motion: reduce) {
