@@ -4,7 +4,6 @@ import { useId, useRef, useState } from "react";
 import { checkQuestion, LETTERS, type QuestionContent } from "@/lib/content/question-rules";
 import type { Question } from "@/lib/content/types";
 
-const box = "w-full min-w-0 rounded-lg border-2 border-ink/30 bg-white px-3 py-2 aria-invalid:border-red-700";
 const EMPTY = { text: "", options: ["", "", "", ""], correctIndex: undefined as number | undefined, explanation: "" };
 
 type Props = {
@@ -49,28 +48,28 @@ export function QuestionForm({ question, onSave, onCancel }: Props) {
 
   // Ties an input to its message for screen readers.
   const described = (field: string) => ({ "data-field": field, "aria-invalid": !!problems[field], "aria-describedby": `${id}-${field}` });
-  const problem = (field: string) => <p id={`${id}-${field}`} className="text-sm font-bold text-red-700 empty:hidden">{problems[field]}</p>;
+  const problem = (field: string) => <p id={`${id}-${field}`} className="text-sm font-bold text-bad empty:hidden">{problems[field]}</p>;
 
   return (
-    <form ref={form} noValidate onSubmit={save} aria-label={question ? "Edit question" : "New question"} className="flex flex-col gap-4">
+    <form ref={form} noValidate onSubmit={save} aria-label={question ? "Edit question" : "New question"} className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <label htmlFor={`${id}-text-input`}>Question</label>
-        <textarea id={`${id}-text-input`} rows={2} autoFocus value={draft.text} onChange={(e) => change({ text: e.target.value }, "text")} className={box} {...described("text")} />
+        <label htmlFor={`${id}-text-input`} className="font-bold">Question</label>
+        <textarea id={`${id}-text-input`} rows={2} autoFocus value={draft.text} onChange={(e) => change({ text: e.target.value }, "text")} className="field" {...described("text")} />
         {problem("text")}
       </div>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1">Options. Mark the correct one.</legend>
+        <legend className="mb-1 font-bold">Options. Mark the correct one.</legend>
         {LETTERS.map((letter, i) => (
           <div key={letter} className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
-              <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center gap-1 font-black">
+              <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 font-bold">
                 <input
                   type="radio"
                   name={`${id}-correct`}
                   aria-label={`${letter} is correct`}
                   checked={draft.correctIndex === i}
                   onChange={() => change({ correctIndex: i }, "correctIndex")}
-                  className="size-5"
+                  className="size-6"
                   {...(i === 0 ? described("correctIndex") : {})}
                 />
                 {letter}
@@ -79,7 +78,7 @@ export function QuestionForm({ question, onSave, onCancel }: Props) {
                 aria-label={`Option ${letter}`}
                 value={draft.options[i]}
                 onChange={(e) => change({ options: draft.options.map((o, j) => (j === i ? e.target.value : o)) }, `options.${i}`)}
-                className={box}
+                className="field"
                 {...described(`options.${i}`)}
               />
             </div>
@@ -89,14 +88,14 @@ export function QuestionForm({ question, onSave, onCancel }: Props) {
         {problem("correctIndex")}
       </fieldset>
       <div className="flex flex-col gap-1">
-        <label htmlFor={`${id}-explanation-input`}>Explanation (optional)</label>
-        <textarea id={`${id}-explanation-input`} rows={2} value={draft.explanation} onChange={(e) => change({ explanation: e.target.value }, "explanation")} className={box} {...described("explanation")} />
+        <label htmlFor={`${id}-explanation-input`} className="font-bold">Explanation (optional)</label>
+        <textarea id={`${id}-explanation-input`} rows={2} value={draft.explanation} onChange={(e) => change({ explanation: e.target.value }, "explanation")} className="field" {...described("explanation")} />
         {problem("explanation")}
       </div>
-      <p role="alert" className="font-bold text-red-700 empty:hidden">{problems.form}</p>
-      <div className="flex gap-2">
-        <button type="submit" aria-disabled={busy} className="min-h-11 rounded-lg bg-accent px-4 font-black aria-disabled:opacity-50">{question ? "Save question" : "Add question"}</button>
-        <button type="button" onClick={onCancel} className="min-h-11 rounded-lg px-4 font-bold underline">{question ? "Cancel" : "Done"}</button>
+      <p role="alert" className="alert">{problems.form}</p>
+      <div className="flex flex-wrap gap-4">
+        <button type="submit" aria-disabled={busy} className="btn bg-accent">{question ? "Save question" : "Add question"}</button>
+        <button type="button" onClick={onCancel} className="btn">{question ? "Cancel" : "Done"}</button>
       </div>
     </form>
   );

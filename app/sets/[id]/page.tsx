@@ -27,10 +27,12 @@ export default async function SetPage({ params, searchParams }: PageProps<"/sets
   const host = await pageHost();
   const { set, questions, topics, run } = await load(host, (await params).id);
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-6 p-6">
+    <main className="page flex flex-col gap-6 lg:gap-8">
       <HostHeader user={host.user} />
-      <SetDetails initialSet={set} initialTopics={topics} isAdmin={host.isAdmin} />
-      <SetEditor setId={set.id} initialQuestions={questions} initialRun={run} showDrafts={(await searchParams).show === "drafts"} />
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <SetDetails initialSet={set} initialTopics={topics} isAdmin={host.isAdmin} />
+        <SetEditor setId={set.id} initialQuestions={questions} initialRun={run} showDrafts={(await searchParams).show === "drafts"} />
+      </div>
     </main>
   );
 }

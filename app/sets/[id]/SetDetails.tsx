@@ -49,24 +49,24 @@ export function SetDetails({ initialSet, initialTopics, isAdmin }: { initialSet:
   }
 
   return (
-    <section aria-label="Set details" className="flex flex-col gap-4 rounded-2xl bg-white p-6 text-ink">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <section aria-label="Set details" className="flex flex-col gap-5 lg:sticky lg:top-5">
+      <div className="flex flex-col items-start gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-black wrap-anywhere">{set.name}</h1>
-          <p className="flex items-center gap-1 text-sm">
-            <TopicIcon icon={topic?.icon ?? DEFAULT_ICON} size={18} />
+          <h1 className="title text-4xl wrap-anywhere lg:text-5xl">{set.name}</h1>
+          <p className="mt-2 flex items-center gap-2 lg:text-lg">
+            <TopicIcon icon={topic?.icon ?? DEFAULT_ICON} size={24} />
             <span className="wrap-anywhere">{topic?.name}{set.general && " · General set"}</span>
           </p>
         </div>
-        <button type="button" aria-expanded={open} onClick={toggle} className="min-h-11 rounded-lg bg-ink/10 px-4 font-bold">
+        <button type="button" aria-expanded={open} onClick={toggle} className="btn">
           {open ? "Close" : "Set details"}
         </button>
       </div>
       {open && (
-        <form onSubmit={save} className="flex flex-col gap-4 border-t-2 border-ink/10 pt-4">
-          <label className="flex flex-col gap-1">
+        <form onSubmit={save} className="card flex flex-col gap-5 p-4 sm:p-6">
+          <label className="flex flex-col gap-1.5 font-bold">
             Set name
-            <input required value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-lg border-2 border-ink/30 bg-white px-3 py-2" />
+            <input required value={name} onChange={(e) => setName(e.target.value)} className="field" />
           </label>
           <TopicPicker
             topics={set.general ? topics.filter((t) => t.general) : topics}
@@ -75,19 +75,19 @@ export function SetDetails({ initialSet, initialTopics, isAdmin }: { initialSet:
             onCreated={(t) => setTopics((list) => [...list, t].sort((a, b) => a.name.localeCompare(b.name)))}
             isAdmin={isAdmin}
           />
-          <p role="alert" className="text-red-700 empty:hidden">{error}</p>
-          <div className="flex flex-wrap gap-2">
-            <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-accent px-4 font-black disabled:opacity-50">Save details</button>
+          <p role="alert" className="alert">{error}</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <button type="submit" disabled={busy} className="btn bg-accent">Save details</button>
             {!confirming && (
-              <button type="button" onClick={() => setConfirming(true)} className="min-h-11 rounded-lg px-4 font-bold text-red-700 underline">Delete set</button>
+              <button type="button" onClick={() => setConfirming(true)} className="link min-h-11 cursor-pointer text-bad">Delete set</button>
             )}
           </div>
           {confirming && (
-            <div role="group" aria-label="Delete this set?" className="flex flex-col gap-2 rounded-xl border-2 border-red-700 p-4">
+            <div role="group" aria-label="Delete this set?" className="flex flex-col gap-3 rounded-xl border-3 border-bad p-4">
               <p>Delete <strong className="wrap-anywhere">{set.name}</strong> and all its questions? This can&apos;t be undone.</p>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" disabled={busy} onClick={remove} className="min-h-11 rounded-lg bg-red-700 px-4 font-black text-white disabled:opacity-50">Delete set and questions</button>
-                <button type="button" autoFocus onClick={() => setConfirming(false)} className="min-h-11 rounded-lg px-4 font-bold underline">Keep it</button>
+              <div className="flex flex-wrap items-center gap-4">
+                <button type="button" disabled={busy} onClick={remove} className="btn bg-bad text-white disabled:text-ink">Delete set and questions</button>
+                <button type="button" autoFocus onClick={() => setConfirming(false)} className="btn">Keep it</button>
               </div>
             </div>
           )}
