@@ -29,14 +29,14 @@ export default function ProfileForm({ initial }: { initial: { avatar: string; ni
   }
 
   return (
-    <form onSubmit={save} className="flex flex-col gap-4">
+    <form onSubmit={save} className="flex flex-col gap-5">
       <AvatarPicker value={avatar} onChange={setAvatar} />
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1.5 font-bold">
         Nickname
-        <input value={nickname} maxLength={20} onChange={(e) => setNickname(e.target.value)} className="w-full rounded-lg border-2 border-ink/30 bg-white px-3 py-2" />
+        <input value={nickname} maxLength={20} onChange={(e) => setNickname(e.target.value)} className="field" />
       </label>
-      <p role="status">{msg}</p>
-      <button type="submit" disabled={busy} className="rounded-lg bg-accent px-4 py-2 font-display text-ink disabled:opacity-50">Save</button>
+      <p role="status" className="font-bold empty:hidden">{msg}</p>
+      <button type="submit" disabled={busy} className="btn bg-accent">Save</button>
     </form>
   );
 }
