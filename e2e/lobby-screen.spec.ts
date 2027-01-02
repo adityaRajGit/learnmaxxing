@@ -115,11 +115,11 @@ test("a new character and name show on every screen within about a second", asyn
   await benPage.getByRole("button", { name: "Edit" }).click();
   await benPage.getByRole("radio", { name: "Hat: crown" }).click();
   await benPage.getByLabel("Nickname").fill("Benny");
-  const before = await playerRow(hostPage, "Ben").locator("svg").innerHTML();
+  const before = await playerRow(hostPage, "Ben").locator("svg").first().innerHTML();
   await benPage.getByRole("button", { name: "Save" }).click();
   await expect(playerRow(benPage, "Benny (you)")).toBeVisible();
   await expect(playerRow(hostPage, "Benny")).toBeVisible({ timeout: 1000 });
-  expect(await playerRow(hostPage, "Benny").locator("svg").innerHTML()).not.toBe(before);
+  expect(await playerRow(hostPage, "Benny").locator("svg").first().innerHTML()).not.toBe(before);
   await expect(benPage.getByLabel("Nickname")).toHaveCount(0);
 
   await hostPage.getByRole("button", { name: "Edit" }).click();

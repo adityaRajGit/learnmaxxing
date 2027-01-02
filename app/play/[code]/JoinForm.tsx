@@ -47,7 +47,7 @@ export default function JoinForm({ code, signedIn, initial }: { code: string; si
   }
 
   return (
-    <PlayerForm initial={initial} submitLabel="Join game" onSubmit={join}>
+    <PlayerForm initial={initial} submitLabel="Join game" onSubmit={join} optionsLast>
       {!signedIn && <CaptchaBox captcha={captcha} />}
       <p className="text-center text-sm">Sharing a device? Use a private window.</p>
     </PlayerForm>
