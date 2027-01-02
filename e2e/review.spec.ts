@@ -23,9 +23,9 @@ test("days later, a player reviews every question and filters their mistakes", a
   const game = await finished();
   const page = await openGame(browser, game.ann.session, game.code);
   await expect(page.getByRole("tab", { name: "Ranking" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("list", { name: "Podium" })).toBeVisible();
+  await expect(page.getByRole("table", { name: "Final ranking" })).toBeVisible();
   await page.getByRole("tab", { name: "Review" }).click();
-  await expect(page.getByRole("list", { name: "Podium" })).toBeHidden();
+  await expect(page.getByRole("table", { name: "Final ranking" })).toBeHidden();
   await expect(page.getByText("You: 2/4")).toBeVisible();
 
   await expect(question(page, 1)).toContainText("Right");
