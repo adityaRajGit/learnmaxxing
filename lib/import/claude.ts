@@ -69,6 +69,12 @@ export function questionRequest(content: FileContent, topic: string, { count, di
   };
 }
 
+/** The same request, but without the document. */
+const withoutDocument = (request: QuestionRequest): QuestionRequest => ({
+  ...request,
+  messages: [{ role: "user", content: request.messages.flatMap((m) => (typeof m.content === "string" ? [] : m.content)).filter((block) => block.type !== "document") }],
+});
+
 /** Refuses a request that is too large. Counting is free, so this comes before anything that costs money. */
 export async function checkSize(content: FileContent, request: QuestionRequest, signal?: AbortSignal): Promise<void> {
   if (content.kind === "text" && content.text.length > MAX_CHARACTERS) throw new FileError(TOO_LARGE);
@@ -78,6 +84,8 @@ export async function checkSize(content: FileContent, request: QuestionRequest, 
   } catch (e) {
     if (e instanceof Anthropic.ContentTooLargeError) throw new FileError(TOO_LARGE);
     if (e instanceof Anthropic.BadRequestError && content.kind === "pdf") {
+      // Claude gives the same kind of error when our account has no credit. Then this fails too, and the PDF isn't blamed.
+      await claude().messages.countTokens(withoutDocument(request), { signal });
       console.error(e);
       throw new FileError("Couldn't read this PDF. It may be damaged, locked with a password, or longer than 600 pages.");
     }
