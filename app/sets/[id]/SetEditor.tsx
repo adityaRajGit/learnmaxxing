@@ -13,7 +13,7 @@ import type { ImportRun } from "@/lib/import/rules";
 import { QuestionForm } from "./QuestionForm";
 import { QuestionItem } from "./QuestionItem";
 
-const tab = "min-h-11 rounded-lg px-4 font-bold aria-pressed:bg-ink aria-pressed:text-white";
+const tab = "btn btn-sm aria-pressed:bg-accent";
 
 type Props = {
   setId: string;
@@ -114,33 +114,33 @@ export function SetEditor({ setId, initialQuestions, initialRun, showDrafts }: P
   const visible = draftsOnly ? drafts : questions;
 
   return (
-    <section aria-labelledby="questions-heading" className="flex flex-col gap-4 rounded-2xl bg-white p-6 text-ink">
-      <h2 id="questions-heading" className="text-xl font-black">Questions</h2>
+    <section aria-labelledby="questions-heading" className="card flex flex-col gap-5 p-4 [--lift:8px] sm:p-6">
+      <h2 id="questions-heading" className="title text-3xl">Questions</h2>
       {run && (
-        <div className="rounded-xl bg-ink/5 p-4 font-bold">
+        <div className="rounded-xl border-3 border-ink bg-sky p-4 font-bold">
           <p role="status"><RunMessage run={run} /></p>
-          {run.status === "failed" && !run.set && <p className="font-normal">This set was still empty, so it is gone. <Link href="/dashboard" className="font-bold underline">Back to the dashboard</Link></p>}
+          {run.status === "failed" && !run.set && <p className="mt-1 font-medium">This set was still empty, so it is gone. <Link href="/dashboard" className="link">Back to the dashboard</Link></p>}
         </div>
       )}
-      <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Show" className="flex flex-wrap gap-3">
         <button type="button" aria-pressed={!draftsOnly} onClick={() => setDraftsOnly(false)} className={tab}>All ({questions.length})</button>
         <button type="button" aria-pressed={draftsOnly} onClick={() => setDraftsOnly(true)} className={tab}>Drafts to review ({drafts.length})</button>
       </div>
       {draftsOnly && drafts.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={picked.length === 0} onClick={() => setStatus(picked, "published")} className="min-h-11 rounded-lg bg-accent px-4 font-black disabled:bg-ink/10 disabled:text-ink/70">Publish selected ({picked.length})</button>
-          <button type="button" onClick={() => setStatus(drafts.map((q) => q.id), "published")} className="min-h-11 rounded-lg bg-ink/10 px-4 font-bold">Publish all</button>
+        <div className="flex flex-wrap gap-3">
+          <button type="button" disabled={picked.length === 0} onClick={() => setStatus(picked, "published")} className="btn bg-accent">Publish selected ({picked.length})</button>
+          <button type="button" onClick={() => setStatus(drafts.map((q) => q.id), "published")} className="btn">Publish all</button>
         </div>
       )}
-      <p role="alert" className="font-bold text-red-700 empty:hidden">{error}</p>
-      <p role="status" className="text-sm empty:hidden">{message}</p>
+      <p role="alert" className="alert">{error}</p>
+      <p role="status" className="font-bold empty:hidden">{message}</p>
 
       {visible.length === 0 && <p>{draftsOnly ? "No drafts to review." : "No questions yet. Add your first one."}</p>}
-      <ol className="flex flex-col divide-y-2 divide-ink/10">
+      <ol className="flex flex-col divide-y-3 divide-dashed divide-rule">
         {visible.map((q) => {
           const index = questions.indexOf(q);
           return (
-            <li key={q.id} className="py-4">
+            <li key={q.id} className="py-6 first:pt-1">
               <QuestionItem
                 question={q}
                 number={index + 1}
@@ -163,10 +163,10 @@ export function SetEditor({ setId, initialQuestions, initialRun, showDrafts }: P
       </ol>
 
       {adding ? (
-        <div className="rounded-xl border-2 border-ink/20 p-4"><QuestionForm onSave={add} onCancel={() => setAdding(false)} /></div>
+        <div className="rounded-xl border-3 border-ink bg-cream p-4"><QuestionForm onSave={add} onCancel={() => setAdding(false)} /></div>
       ) : (
-        <button type="button" onClick={() => setAdding(true)} className="inline-flex min-h-11 items-center gap-1 self-start rounded-lg bg-accent px-4 font-black">
-          <Plus weight="fill" aria-hidden /> Add a question
+        <button type="button" onClick={() => setAdding(true)} className="btn self-start bg-pop">
+          <Plus weight="bold" size={20} aria-hidden /> Add a question
         </button>
       )}
     </section>
