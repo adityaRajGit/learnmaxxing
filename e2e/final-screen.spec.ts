@@ -21,6 +21,21 @@ test("the podium and the full ranking", async ({ browser }) => {
   await expect(page.getByRole("button", { name: "Play again" })).toHaveCount(0);
 });
 
+test("a 12-letter name stays in one piece on the podium", async ({ browser }) => {
+  const names = ["Bartholomew", "Maximilianna", "Wilhelmina M"];
+  const game = await gameWith(...names);
+  for (const [i, p] of game.players.entries()) await admin.from("game_players").update({ score: 900 - i * 100 }).eq("id", p.id);
+  await game.set({ status: "finished", current_index: 2, phase_deadline: null });
+  const page = await openGame(browser, game.players[0].session, game.code);
+  for (const size of [{ width: 360, height: 640 }, { width: 1366, height: 650 }]) {
+    await page.setViewportSize(size);
+    for (const name of names.slice(0, 2)) {
+      const lines = await podium(page).getByText(name, { exact: true }).evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getClientRects().length; });
+      expect(lines, `${name} at ${size.width} px`).toBe(1);
+    }
+  }
+});
+
 test("ending the game during a question keeps the answers already given", async ({ browser }) => {
   const game = await gameWith("Ann", "Ben");
   await game.question(1);

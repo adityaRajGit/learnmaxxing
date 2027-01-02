@@ -27,14 +27,16 @@ const PLACES = ["order-2", "order-1", "order-3"];
 
 function Podium({ state }: { state: PlayerState }) {
   return (
-    <ol aria-label="Podium" className="card flex items-end justify-center gap-2 bg-accent px-3 pt-6 pb-5 [--lift:8px] lg:gap-4 lg:px-6 lg:pt-9">
+    <ol aria-label="Podium" className="card flex items-end justify-center gap-1 bg-accent px-2 pt-6 pb-5 [--lift:8px] lg:gap-4 lg:px-6 lg:pt-9">
       {state.standings!.slice(0, 3).map((s, i) => {
         const player = state.players.find((p) => p.id === s.player_id)!;
+        const longest = Math.max(...player.nickname.split(" ").map((word) => word.length));
         return (
-          <li key={s.player_id} className={`flex min-w-0 flex-col items-center gap-1 text-center motion-safe:animate-rise ${i === 0 ? "flex-[1.5]" : "flex-1"} ${PLACES[i]}`} style={{ animationDelay: `${(2 - i) * 0.3}s` }}>
+          <li key={s.player_id} className={`@container flex min-w-0 flex-col items-center gap-1 text-center motion-safe:animate-rise ${i === 0 ? "flex-[1.2] lg:flex-[1.5]" : "flex-1"} ${PLACES[i]}`} style={{ animationDelay: `${(2 - i) * 0.3}s` }}>
             <Sticker code={player.avatar} turn={i} className={`w-full ${i === 0 ? "max-w-44" : "max-w-24"}`} />
             <span className={`title mt-1 ${i === 0 ? "text-5xl" : "text-3xl"}`}>{s.rank}</span>
-            <span className="w-full leading-tight font-bold wrap-anywhere lg:text-lg">{player.nickname}</span>
+            {/* Long names get smaller, so that a word of up to 12 letters stays in one piece. */}
+            <span className="w-full leading-tight font-bold wrap-anywhere" style={{ fontSize: `clamp(0.75rem, ${Math.round(155 / longest)}cqi, 1.125rem)` }}>{player.nickname}</span>
             <span className="tabular-nums">{s.score.toLocaleString("en")}</span>
           </li>
         );
