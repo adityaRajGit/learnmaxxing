@@ -6,22 +6,28 @@ import { Avatar } from "@/components/avatar/Avatar";
 import { callApi } from "@/lib/api/client";
 import type { Clock } from "@/lib/game/clock";
 import type { PlayerState } from "@/lib/game/state";
+import { answerSize, AnswerRow, Book, BookTitle, QuestionText, Stamp } from "./Book";
 import Countdown from "./Countdown";
 import Standings from "./Standings";
 import { TILES } from "./tiles";
 
-function WhoAnswered({ state }: { state: PlayerState }) {
+function WhoAnswered({ state, children }: { state: PlayerState; children: React.ReactNode }) {
   const answered = state.answered ?? [];
+  const size = state.players.length > 16 ? 26 : 36;
   return (
     <section>
-      <h2 className="font-bold">Answered {answered.length}/{state.players.length}</h2>
-      <ul aria-label="Who answered" className="mt-2 flex flex-wrap justify-center gap-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 font-bold lg:text-lg">
+        {children}
+        <h2>Answered {answered.length}/{state.players.length}</h2>
+      </div>
+      <ul aria-label="Who answered" className="mt-2 flex flex-wrap gap-1">
         {state.players.map((p) => {
           const done = answered.includes(p.id);
           return (
-            <li key={p.id} title={p.nickname} className={`relative ${done ? "" : "opacity-50"}`}>
-              <Avatar code={p.avatar} label="" size={32} />
-              {done && <Check weight="bold" size={16} aria-hidden className="absolute -right-1 -bottom-1 rounded-full bg-white p-0.5 text-green-800" />}
+            // The key starts the animation when they answer.
+            <li key={`${p.id} ${done}`} title={p.nickname} className={`relative ${done ? "motion-safe:animate-pop-in" : "opacity-40 grayscale"}`}>
+              <Avatar code={p.avatar} label="" size={size} />
+              {done && <Check weight="bold" size={16} aria-hidden className="absolute -right-1 -bottom-1 rounded-full border-2 border-ink bg-white p-px" />}
               <span className="sr-only">{p.nickname} {done ? "has answered" : "hasn't answered"}</span>
             </li>
           );
@@ -61,39 +67,51 @@ export default function QuestionScreen({ state, clock, refresh }: { state: Playe
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  const size = answerSize(question.options);
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-xl font-black">Question {question.index + 1} of {state.question_count}</h1>
-        {state.phase_deadline && (
-          <Countdown deadline={state.phase_deadline} clock={clock} className="flex size-16 shrink-0 items-center justify-center rounded-full bg-accent text-2xl text-ink" />
-        )}
-      </div>
-      <p className="rounded-2xl bg-white p-4 text-left text-xl font-bold whitespace-pre-line text-ink wrap-anywhere">{question.text}</p>
-      <div role="group" aria-label="Answers" className="grid grid-cols-2 gap-3">
-        {question.options.map((option, i) => (
-          <button
-            key={i}
-            type="button"
-            aria-pressed={locked === i}
-            aria-disabled={locked !== null}
-            aria-keyshortcuts={`${i + 1}`}
-            onClick={() => answer(i)}
-            className={`flex min-h-20 flex-col items-start gap-1 rounded-2xl p-3 text-left font-bold transition-transform ${TILES[i].colours} ${
-              locked === null ? "motion-safe:active:scale-95" : locked === i ? "outline-4 outline-offset-2 outline-white" : "opacity-60"}`}
-          >
-            <span className="flex w-full items-center justify-between gap-1">
-              <span className="text-lg font-black">{TILES[i].letter}</span>
-              {locked === i && <span className="flex items-center gap-1 text-sm"><Check weight="bold" aria-hidden /> Locked in</span>}
-            </span>
-            <span className="w-full wrap-anywhere">{option}</span>
-          </button>
-        ))}
-      </div>
+    <>
+      <Book
+        head={
+          <>
+            <BookTitle timer={state.phase_deadline && (
+              <Countdown deadline={state.phase_deadline} clock={clock} hurryFrom={5} className="size-15 border-3 text-3xl lg:size-20 lg:border-4 lg:text-[2.4rem] 2xl:size-28 2xl:text-6xl" />
+            )}>
+              Question {question.index + 1} of {state.question_count}
+            </BookTitle>
+            <QuestionText>{question.text}</QuestionText>
+          </>
+        }
+        answers={
+          <div role="group" aria-label="Answers" className="flex flex-1 flex-col justify-center gap-3.5 lg:gap-4">
+            {question.options.map((option, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-pressed={locked === i}
+                aria-disabled={locked !== null}
+                aria-keyshortcuts={`${i + 1}`}
+                onClick={() => answer(i)}
+                className={`card press flex min-h-16 w-full text-left max-lg:[--lift:5px] lg:max-h-36 lg:flex-1 ${TILES[i].colour} ${
+                  locked === null || locked === i ? "" : "opacity-50"}`}
+              >
+                <AnswerRow index={i} size={size} text={option}>
+                  {locked === i && <Stamp><Check weight="bold" aria-hidden /> Locked in</Stamp>}
+                </AnswerRow>
+              </button>
+            ))}
+          </div>
+        }
+        foot={
+          <div className="flex flex-col gap-3">
+            <p role="alert" className="alert">{error}</p>
+            <WhoAnswered state={state}>
+              <p>{locked === null ? <>Pick an answer<span className="max-lg:hidden"> or press 1 to 4</span></> : "Waiting for the others."}</p>
+            </WhoAnswered>
+          </div>
+        }
+      />
       <p role="status" className="sr-only">{locked !== null && `Answer ${TILES[locked].letter} locked in.`}</p>
-      <p role="alert" className="rounded-lg bg-white px-3 py-2 font-bold text-red-700 empty:hidden">{error}</p>
-      <WhoAnswered state={state} />
       <Standings state={state} />
-    </div>
+    </>
   );
 }

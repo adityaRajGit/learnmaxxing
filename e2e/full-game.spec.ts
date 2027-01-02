@@ -152,7 +152,7 @@ test("the game goes on without the host, and waits while everyone is away", asyn
   await expect(ann.getByRole("heading", { name: "Question 2 of 3" })).toBeVisible({ timeout: 10_000 });
   const back = await openGame(browser, game.hostSession, game.code);
   await expect(back.getByRole("heading", { name: "Question 2 of 3" })).toBeVisible();
-  await expect(back.getByRole("list", { name: "Standings" }).getByRole("listitem").first()).toContainText(/\(you\)(1,000|[5-9]\d\d)$/);
+  await expect(back.getByRole("list", { name: "Standings" }).getByRole("listitem").first()).toContainText(/You(1,000|[5-9]\d\d)$/);
   await expect(back.getByRole("button", { name: "End game" })).toBeVisible();
 });
 
