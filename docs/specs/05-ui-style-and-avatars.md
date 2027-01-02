@@ -16,7 +16,9 @@ Reference mockups (from the design session): `.superpowers/brainstorm/*/content/
 | Avatars | **Build-your-own character** (colour × face × hat) | Emoji animals (fast but generic); initials on colour (least playful) |
 | Avatar source | **Preset parts only** | Photo uploads: moderating strangers' photos, extra storage, privacy for guests |
 
-## Visual style: Playful game-show
+## Visual style
+
+> Since 2027-01-02 the look is the [Sticker Book](features/68-sticker-book.md). The palette, typography and layout below are the first version, kept for history. Icons, motion with `prefers-reduced-motion`, and everything about avatars still apply.
 
 **Original look:** don't mimic any existing quiz app's branding, colours, or answer shapes.
 
