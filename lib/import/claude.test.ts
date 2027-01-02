@@ -41,9 +41,11 @@ test("over 100K tokens is too large, and so is what the API won't take", async (
 });
 test("a PDF that Claude can't open is the file's problem; anything else is ours", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
-  replies = [[400, error("invalid_request_error")]];
+  replies = [[400, error("invalid_request_error")], [200, { input_tokens: 5 }]];
   await expect(check(pdf)).rejects.toThrow(/Couldn't read this PDF/);
-  await expect(check(text)).rejects.toThrow(Anthropic.BadRequestError);
+  expect(sent.map(({ url, body }) => [url.includes("/count_tokens"), (body.messages[0].content as { type: string }[]).map((b) => b.type)])).toEqual([[true, ["document", "text"]], [true, ["text"]]]);
+  replies = [[400, error("invalid_request_error")]]; // also without the document, for example because we have no credit
+  for (const content of [pdf, text]) expect(await check(content).catch(claudeProblem)).toBe("AI import isn't available right now. Try again later.");
   replies = [[529, error("overloaded_error")]];
   await expect(check(pdf)).rejects.toThrow(Anthropic.OverloadedError);
 });

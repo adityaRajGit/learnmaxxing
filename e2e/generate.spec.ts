@@ -36,14 +36,21 @@ test("only usable questions are saved", async () => {
 
 test("failures on our side give the import back, and the set and file are gone", async () => {
   const { start, finished, session } = await importer();
-  // More than 3 of these, so it also shows that they don't use up the host's imports.
-  const failures = { outage: "AI service busy. Try again.", "no-credit": "AI import isn't available right now. Try again later.", "too-long": "Too many questions for this document. Try fewer." };
+  // 3 of these and then one that works, so it also shows that they don't use up the host's 3 imports.
+  const failures = { outage: "AI service busy. Try again.", "too-long": "Too many questions for this document. Try fewer." };
   for (const [scenario, error] of [...Object.entries(failures), ["outage", failures.outage]]) {
     const id = await start(notes, `test: ${scenario}`);
     expect(await finished(id)).toMatchObject({ status: "failed", error, quota: "refunded", set: null });
     await expect.poll(() => fileExists(session, id)).toBe(false);
   }
   expect(await finished(await start(notes))).toMatchObject({ status: "done" });
+});
+
+test("without credit, neither a text nor a PDF is blamed, and no import is used", async () => {
+  const { start, finished } = await importer();
+  for (const file of [notes, fixture("notes.pdf")]) {
+    expect(await finished(await start(file, "test: no-credit"))).toMatchObject({ status: "failed", error: "AI import isn't available right now. Try again later.", quota: "unused", set: null });
+  }
 });
 
 test("problems with the file don't use up an import", async () => {
